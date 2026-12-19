@@ -20,10 +20,10 @@ export function Editorial({children}: {children: React.ReactNode}) {
         <Link href="/#info">Series rules</Link>
         <Link href="/#involved">Get involved</Link>
         <a href="https://www.facebook.com/BikeUpTheMountainPointSeries">
-          Facebook ↗
+          Facebook
         </a>
-        <a href="https://www.instagram.com/bumpshillclimb/">Instagram ↗</a>
-        <a href="#top">Back to top ↑</a>
+        <a href="https://www.instagram.com/bumpshillclimb/">Instagram</a>
+        <a href="#top">Back to top</a>
       </footer>
     </div>
   );
@@ -40,7 +40,7 @@ export function RaceNav() {
         <Link href="/#join">Newsletter</Link>
       </div>
       <Link className={s.cta} href="/leaderboard">
-        Leaderboard ↗
+        Leaderboard
       </Link>
     </nav>
   );

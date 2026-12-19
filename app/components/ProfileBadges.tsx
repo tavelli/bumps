@@ -25,7 +25,7 @@ export default function BadgeList({
             return (
               <Link key={b.slug} href={`/event/${b.slug}`} prefetch={false}>
                 <div>
-                  {count > 0 && b.svg ? (
+                  {b.svg && (
                     <>
                       <Image
                         src={`/badges/${b.svg}`}
@@ -33,10 +33,12 @@ export default function BadgeList({
                         height={96}
                         alt=""
                       />
-                      <b>{count}×</b>
+                      {count > 0 ? (
+                        <b>{count}×</b>
+                      ) : (
+                        <span className="sr-only">Not completed</span>
+                      )}
                     </>
-                  ) : (
-                    <span className="sr-only">Not completed</span>
                   )}
                 </div>
                 {b.name}

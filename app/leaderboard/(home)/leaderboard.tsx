@@ -44,8 +44,8 @@ export function LeaderboardContent() {
           <span>{season}</span> Leaderboard
         </h1>
         <div>
-          <Link href={`/leaderboard/${season}`}>Full standings →</Link>
-          <a href="#groups">Age groups ↓</a>
+          <Link href={`/leaderboard/${season}`}>Full standings</Link>
+          <a href="#groups">Age groups</a>
         </div>
       </header>
       <SeasonGridSelector currentYear={season} />

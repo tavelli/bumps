@@ -66,13 +66,13 @@ export function HillclimbPage({
         <div className={s.actions}>
           {register && (
             <a className={s.cta} href={registration}>
-              Register ↗
+              Register
             </a>
           )}
           <a className={register ? undefined : s.cta} href="#results">
-            Race results ↓
+            Race results
           </a>
-          {hasLegends && <a href="#legends">Hill legends ↓</a>}
+          {hasLegends && <a href="#legends">Hill legends</a>}
         </div>
       </header>
       {event.distance != null && (

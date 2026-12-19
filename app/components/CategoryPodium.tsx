@@ -8,9 +8,7 @@ export function CategoryPodium({categoryName, year, riders}: Props) {
   return (
     <section className={s.podium}>
       <h3>
-        <Link href={url}>
-          {categoryName} <span>→</span>
-        </Link>
+        <Link href={url}>{categoryName}</Link>
       </h3>
       {!riders.length && <p>No standings yet.</p>}
       {[...riders]
@@ -30,7 +28,7 @@ export function CategoryPodium({categoryName, year, riders}: Props) {
         ))}
       {categoryName.startsWith("Overall") && (
         <Link className={s.full} href={url}>
-          View full standings →
+          View full standings
         </Link>
       )}
     </section>

@@ -6,7 +6,7 @@ export function ProfileCR({record}: {record: ProfileCourseRecord}) {
     <Link href={`/event/${record.event_slug}?year=${record.year}`}>
       <small>{record.year}</small>
       <strong>{record.event_name}</strong>
-      <span>{record.race_time} ↗</span>
+      <span>{record.race_time}</span>
     </Link>
   );
 }

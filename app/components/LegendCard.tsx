@@ -14,9 +14,8 @@ export function LegendCard({title, riders, field}: Props) {
     <div>
       <small>{title}</small>
       <strong>{leaders[0][field]}</strong>
-      {leaders.map((r, i) => (
+      {leaders.map((r) => (
         <span key={r.rider_id}>
-          {i > 0 ? ", " : ""}
           <RiderName rider_id={r.rider_id} name={r.rider_name} />
         </span>
       ))}

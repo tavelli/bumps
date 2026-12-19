@@ -85,7 +85,7 @@ export default function EventClientPage({
             )}
             {initialDatoData.results && (
               <a className="underline" href={initialDatoData.results}>
-                Organizer results ↗
+                Organizer results
               </a>
             )}
           </div>

@@ -48,7 +48,7 @@ export function Header({children}: {children: React.ReactNode}) {
           {latestYear} / Bike Up the Mountain Point Series
         </div>
         <h1>
-          Race the
+          Race up the
           <br />
           <span>mountain.</span>
         </h1>
@@ -57,7 +57,7 @@ export function Header({children}: {children: React.ReactNode}) {
           finishes count.
         </p>
         <a href="#events" className={s.cta}>
-          Explore the races <span>↓</span>
+          Explore the races
         </a>
       </div>
       <div className={s.credit}>

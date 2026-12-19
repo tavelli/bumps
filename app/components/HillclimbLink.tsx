@@ -30,9 +30,9 @@ export function HillclimbLink({event}: {event: HillclimbEvent}) {
         )}
       </div>
       <span className={s.label}>
-        ↑ {event.elevationGain?.toLocaleString("en-US")} ft
+        {event.elevationGain != null &&
+          `${event.elevationGain.toLocaleString("en-US")} ft gain`}
       </span>
-      <span aria-hidden>↗</span>
     </Link>
   );
 }
