@@ -1,16 +1,14 @@
 "use client";
-import {useSearchParams} from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
+import cover from "@/public/headers/cogburn.webp";
 import {PodiumRider} from "@/app/lib/bumps/model";
 import {CategoryPodium} from "@/app/components/CategoryPodium";
-import {latestYear, years} from "@/app/lib/bumps/const";
 import {SeasonGridSelector} from "@/app/components/SeasonSelect";
 import {useResults} from "../useResults";
 import s from "../Leaderboard.module.css";
 
-export function LeaderboardContent() {
-  const year = useSearchParams().get("year") || latestYear;
-  const season = years.includes(year) ? year : latestYear;
+export function LeaderboardContent({season}: {season: string}) {
   const {data, error} = useResults<{results: PodiumRider[]}>(
     `/api/podium/${season}`,
   );
@@ -39,6 +37,13 @@ export function LeaderboardContent() {
   return (
     <>
       <header className={s.hero}>
+        <Image
+          src={cover}
+          alt=""
+          preload
+          fetchPriority="high"
+          sizes="(max-width: 760px) 100vw, 60vw"
+        />
         <p>Bike Up the Mountain Point Series</p>
         <h1>
           <span>{season}</span> Leaderboard

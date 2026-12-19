@@ -44,7 +44,7 @@ function ResultsTable({race, category}: {race: RaceData; category: string}) {
   useEffect(() => {
     const controller = new AbortController();
     fetch(
-      `/api/race/${race.race_id}/?category=${encodeURIComponent(category)}&page=${page}`,
+      `/api/race/${race.race_id}?category=${encodeURIComponent(category)}&page=${page}`,
       {signal: controller.signal},
     )
       .then((res) => {

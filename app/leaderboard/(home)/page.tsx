@@ -1,4 +1,4 @@
-import {Suspense} from "react";
+import {latestYear, years} from "@/app/lib/bumps/const";
 import {LeaderboardContent} from "./leaderboard";
 import {Metadata} from "next";
 
@@ -7,10 +7,13 @@ export const metadata: Metadata = {
   description: "Official standings for the Bike Up the Mountain Point Series.",
 };
 
-export default function LeadersPage() {
-  return (
-    <Suspense>
-      <LeaderboardContent />
-    </Suspense>
-  );
+export default async function LeadersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{year?: string | string[]}>;
+}) {
+  const {year} = await searchParams;
+  const selected = Array.isArray(year) ? year[0] : year;
+  const season = selected && years.includes(selected) ? selected : latestYear;
+  return <LeaderboardContent season={season} />;
 }

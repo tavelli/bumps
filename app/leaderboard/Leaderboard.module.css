@@ -1,5 +1,5 @@
 .board {
-  min-height: 80vh;
+  min-height: 100svh;
 }
 .nav,
 .hero,
@@ -19,6 +19,18 @@
   isolation: isolate;
   padding-block: 4vw;
 }
+.hero {
+  overflow: hidden;
+}
+.hero > img {
+  position: absolute;
+  z-index: -2;
+  width: 60%;
+  right: 0;
+  top: 63%;
+  transform: translateY(-63%);
+  filter: grayscale(1);
+}
 .hero:before,
 .profile:before {
   content: "";
@@ -28,8 +40,7 @@
   filter: grayscale(1);
   background:
     linear-gradient(90deg, #111210 32%, #111210cd 47%, transparent 78%),
-    linear-gradient(#11121077, transparent 65%, #11121077),
-    url("/headers/cogburn.webp") right 63%/60% auto no-repeat;
+    linear-gradient(#11121077, transparent 65%, #11121077);
 }
 .profile:before {
   background:
@@ -276,11 +287,18 @@
   .badges {
     padding-block: 34px;
   }
+  .hero > img {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 12% 60%;
+    transform: none;
+  }
   .hero:before {
     background:
       linear-gradient(90deg, #111210 3%, #11121088 60%, #11121044),
-      linear-gradient(transparent, #111210aa),
-      url("/headers/cogburn.webp") 12% 60% / cover;
+      linear-gradient(transparent, #111210aa);
   }
   .board h1 {
     font-size: 13vw;
