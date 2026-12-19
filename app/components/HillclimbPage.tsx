@@ -1,100 +1,116 @@
-import React, {FunctionComponent} from "react";
 import Image from "next/image";
-
-import {format, parseISO} from "date-fns";
 import Link from "next/link";
-import {HillclimbEvent} from "@/app/lib/bumps/model";
+import {format, parseISO} from "date-fns";
 import Markdown from "marked-react";
+import {HillclimbEvent} from "../lib/bumps/model";
+import s from "./Editorial.module.css";
 
-type Props = {
-  event: HillclimbEvent;
-  showLink?: boolean;
-};
-
-const HillPhoto: FunctionComponent<Props> = ({event}) => (
-  <Image
-    src={event.aiCoverPhotoAlt.url}
-    className=""
-    alt={event.title}
-    sizes="100vw"
-    style={{
-      width: "100%",
-      height: "auto",
-    }}
-    width={400}
-    height={200}
-  />
-);
-
-export const HillclimbPage: FunctionComponent<Props> = ({
+export function HillclimbPage({
   event,
-  showLink = false,
-}) => (
-  <div className="">
-    <p className="text-2xl lg:text-3xl text-center mt-10">
-      {event.note === "Date TBD"
-        ? "Date TBD"
-        : format(parseISO(event.date), "PP")}{" "}
-      <span className="pl-2 pr-2">•</span> {event.location}
-    </p>
-    <div className={`text-center mt-8 mb-10`}>
-      {event.registration && !event.note ? (
-        <a
-          target="_blank"
-          rel="noopener"
-          href={event.registration}
-          className="button-link"
-        >
-          Register
-        </a>
-      ) : (
-        <span className="disabled-link">{event.note}</span>
-      )}
-    </div>
-    {event.blurb && (
-      <div className={`text-center mt-8 mb-10 text-2xl p-4 event-blurb`}>
-        <Markdown value={event.blurb} openLinksInNewTab={true} />
-      </div>
-    )}
-
-    <div className="mb-4 md:mb-6">
-      <div className="relative">
-        <div
-          className="absolute hill-category "
-          style={{top: "8px", right: "8px"}}
-        >
-          <span>{event.category}</span>
+  children,
+  today,
+  hasLegends,
+}: {
+  event: HillclimbEvent;
+  children: React.ReactNode;
+  today: string;
+  hasLegends: boolean;
+}) {
+  const {activeEvent, date, note, location, registration, title} = event;
+  const pending = !date || note === "Date TBD";
+  const register =
+    activeEvent && registration && !note && !pending && today && date >= today;
+  const [first, ...rest] = title.split(" ");
+  return (
+    <>
+      <header className={s.event} id="top">
+        {event.aiCoverPhotoAlt?.url && (
+          <Image
+            src={event.aiCoverPhotoAlt.url}
+            fill
+            priority
+            sizes="100vw"
+            alt=""
+          />
+        )}
+        {children}
+        <Link href="/#events" className={s.back}>
+          ← All races
+        </Link>
+        <h1>
+          {rest.length > 0 && (
+            <>
+              {first}
+              <br />
+            </>
+          )}
+          <span>{rest.length ? rest.join(" ") : first}</span>
+        </h1>
+        <div className={s.meta}>
+          {activeEvent && (
+            <>
+              {pending ? "Date TBD" : format(parseISO(date), "PP")}{" "}
+              <b>/</b>{" "}
+            </>
+          )}
+          {location || event.state}
+          {event.category && (
+            <>
+              {" "}
+              <b>/</b>{" "}
+              {event.category === "HC" ? "HC" : "Cat. " + event.category}
+            </>
+          )}
         </div>
-        <HillPhoto event={event} />
-        <div className="absolute" style={{left: "10px", bottom: "5px"}}>
-          <div className={`text-xl md:text-3xl lg:p-4 `}>
-            <span className="font-bold">{event.distance}</span> mi{" "}
-            <span className="pl-2 pr-2">•</span>{" "}
-            <span className="font-bold">
-              {event.elevationGain.toLocaleString("en-US", {
-                maximumFractionDigits: 2,
-              })}
-            </span>{" "}
-            ft <span className="pl-2 pr-2">•</span>{" "}
-            <span className="font-bold">{event.gradient}</span> %
+        {activeEvent && note && !pending && <p className="mb-4">{note}</p>}
+        <div className={s.actions}>
+          {register && (
+            <a className={s.cta} href={registration}>
+              Register ↗
+            </a>
+          )}
+          <a className={register ? undefined : s.cta} href="#results">
+            Race results ↓
+          </a>
+          {hasLegends && <a href="#legends">Hill legends ↓</a>}
+        </div>
+      </header>
+      {event.distance != null && (
+        <section className={s.stats} aria-label="Course">
+          <div>
+            <small>Distance</small>
+            <strong>
+              {event.distance} <i>mi</i>
+            </strong>
           </div>
-        </div>
-        <div className="absolute lg:p-4 " style={{right: "0", bottom: "5px"}}>
-          <div className="w-1/2 md:w-3/4 ml-auto">
+          <div>
+            <small>Elevation gain</small>
+            <strong>
+              {event.elevationGain?.toLocaleString("en-US")} <i>ft</i>
+            </strong>
+          </div>
+          <div>
+            <small>Avg. grade</small>
+            <strong>
+              {event.gradient}
+              <i>%</i>
+            </strong>
+          </div>
+          {event.gradientProfile?.url && (
             <Image
               src={event.gradientProfile.url}
-              alt={`gradient profile for ${event.title}`}
-              width={136}
-              height={56}
-              sizes="100vw"
-              style={{
-                width: "100%",
-                height: "auto",
-              }}
+              width={272}
+              height={112}
+              alt={title + " gradient profile"}
             />
-          </div>
+          )}
+        </section>
+      )}
+      {activeEvent && event.blurb && (
+        <div className={s.blurb}>
+          <Markdown openLinksInNewTab>{event.blurb}</Markdown>
         </div>
-      </div>
-    </div>
-  </div>
-);
+      )}
+    </>
+  );
+}

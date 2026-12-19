@@ -1,92 +1,71 @@
 "use client";
-
-import {FunctionComponent, useEffect, useState} from "react";
+import {useEffect, useState} from "react";
 import Image from "next/image";
-import bumpsLogoLetters from "../../public/bumps-logo-letters.svg";
-
-import {Navigation} from "./Navigation";
 import {RiderName} from "./RiderName";
+import {latestYear} from "../lib/bumps/const";
+import s from "./Editorial.module.css";
 
-interface Champion {
-  name: string;
-  gender: string;
-  photoCredit: string;
-  riderId: string;
-}
+const champions = [
+  {
+    name: "Joshua McDougal",
+    id: "363520",
+    category: "Men’s",
+    photo: "josh",
+    credit: "Jeff Fowler Photography",
+  },
+  {
+    name: "Kristen Kulchinsky",
+    id: "280019",
+    category: "Women’s",
+    photo: "kulchinsky",
+    credit: "Joe Viger Photography",
+  },
+];
 
-const josh: Champion = {
-  name: "Joshua McDougal",
-  gender: "Men's",
-  photoCredit: "Photo by Jeff Fowler Photography",
-  riderId: "363520",
-};
-
-const kristen: Champion = {
-  name: "Kristen Kulchinsky",
-  gender: "Women's",
-  photoCredit: "Photo by Joe Viger Photography",
-  riderId: "280019",
-};
-
-export const Header: FunctionComponent = () => {
-  const [rando, setRando] = useState<number | null>(null);
-
-  let champ: Champion;
-
-  useEffect(() => {
-    setRando(Math.round(Math.random()));
-  }, []);
-
-  if (rando === 0) {
-    champ = josh;
-  } else {
-    champ = kristen;
-  }
-
+export function Header({children}: {children: React.ReactNode}) {
+  const [champ, setChamp] = useState(champions[0]);
+  useEffect(
+    () => setChamp(champions[Math.floor(Math.random() * champions.length)]),
+    [],
+  );
   return (
-    <header
-      className={`bumps-main-header full-height flex flex-col items-center relative bumps-main-header-champ-${rando}`}
-    >
-      <div className="z-10" style={{width: "100%", alignSelf: "self-start"}}>
-        <Navigation />
-      </div>
-      <div
-        className="z-1"
-        style={{
-          padding: "3rem",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <h1 className="section-heading italic bold pb-4 text-center">
-          Bike Up the Mountain Points Series
-        </h1>
-
+    <header id="top" className={s.hero}>
+      <div className={s.photo}>
         <Image
-          src={bumpsLogoLetters}
-          alt="Bike up Mountain Point Series Logo"
-          width={450}
+          src={`/headers/${champ.photo}.webp`}
+          alt=""
+          fill
           priority
+          sizes="100vw"
+          style={{
+            objectPosition: champ.photo === "josh" ? "50% 28%" : "68% 42%",
+          }}
         />
-
-        <div className="heading-splash">Hill Climb Championship</div>
-
-        <p
-          style={{maxWidth: "500px", margin: "1rem auto", textAlign: "center"}}
-        >
-          A yearlong competition featuring some of the most challenging hill
-          climb events in the United States.
-        </p>
       </div>
-      <div className="credits z-10">
-        <div className="champion-header">
-          <RiderName name={champ.name} rider_id={champ.riderId} />
+      {children}
+      <div className={s.copy}>
+        <div className={s.label}>
+          {latestYear} / Bike Up the Mountain Point Series
         </div>
-        <div className="">2025 {champ.gender} Overall Winner</div>
-        <div className="text-xs mt-2">{champ.photoCredit}</div>
+        <h1>
+          Race the
+          <br />
+          <span>mountain.</span>
+        </h1>
+        <p>
+          A season of cycling hill climbs across the Northeast. Your best four
+          finishes count.
+        </p>
+        <a href="#events" className={s.cta}>
+          Explore the races <span>↓</span>
+        </a>
+      </div>
+      <div className={s.credit}>
+        <RiderName name={champ.name} rider_id={champ.id} /> / 2025{" "}
+        {champ.category} Champion
+        <br />
+        <small>Photo by {champ.credit}</small>
       </div>
     </header>
   );
-};
+}

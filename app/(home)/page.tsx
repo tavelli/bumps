@@ -1,12 +1,9 @@
-import Image from "next/image";
-import {uniteaSans} from "@/app/fonts";
+import {Editorial, RaceNav} from "../components/Editorial";
+import styles from "../components/Editorial.module.css";
 import {request} from "@/app/lib/datocms";
-
-import bumpsInfographic from "@/public/bumps shapes.svg";
-
 import {HillclimbLink} from "@/app/components/HillclimbLink";
 import {Header} from "@/app/components/Header";
-import {Footer} from "@/app/components/Footer";
+
 import {HillclimbEvent} from "../lib/bumps/model";
 import {categories, latestYear} from "../lib/bumps/const";
 import Link from "next/link";
@@ -45,78 +42,53 @@ export default async function Home() {
     }));
 
   return (
-    <div className={`full-height ${uniteaSans.className}`}>
-      <Header />
-
+    <Editorial>
+      <Header>
+        <RaceNav />
+      </Header>
       <main>
-        <div className="content-wrapper">
-          <section style={{maxWidth: "900px", margin: "0 auto"}}>
-            <div className="grid md:grid-cols-3 mt-16 gap-5">
-              <div className="col-span-2">
-                <h2 className={`section-heading`}>How to enter</h2>
-
-                <div className="callout-heading-sm pt-4">
-                  Participation in any event automatically qualifies racers for
-                  the BUMPS series.
-                </div>
-                <p className="text-lg pt-2">
-                  Racers accumulate points in up to{" "}
-                  <strong>{numberOfRaces}</strong> races, and are scored based
-                  on their <strong>best {numberOfRaces}</strong> results.
-                </p>
-              </div>
-              <div className="justify-self-center">
-                <Image src={bumpsInfographic} alt="" width={220} />
-              </div>
-            </div>
-          </section>
-
-          <section style={{maxWidth: "900px", margin: "2rem auto"}} id="join">
-            <h2 className={`section-heading`}>Stay on top</h2>
-            <p></p>
-            <ul className="list-disc list-inside mt-4">
-              <li className="text-lg">
-                Receive exclusive discounts from BUMPS sponsors
-              </li>
-              <li className="text-lg">
-                Stay up to date on series results, prizes, and more
-              </li>
-            </ul>
-            <a
-              style={{marginTop: "1.5rem"}}
-              className="button-link"
-              href="https://bumpshillclimb.substack.com/welcome"
-              target="_blank"
-            >
-              Subscribe
-            </a>
-          </section>
-
-          <h2 id="events" className={`mt-16 section-heading`}>
-            Events
-          </h2>
-          <p className="pt-4">
-            Each event is run by an independent organizer. Individual event
-            format and prizes vary by event.
+        <section className={styles.calendar} id="events">
+          <div className={styles.line}>
+            <h2>Race calendar</h2>
+            <span className={styles.label}>
+              {latestYear} / {data.allEvents.length} races
+            </span>
+          </div>
+          {data.allEvents
+            .sort((a, b) => (a.date || "").localeCompare(b.date || ""))
+            .map((event) => (
+              <HillclimbLink key={event.slug} event={event} />
+            ))}
+          <p>
+            Each event is run by an independent organizer. Race formats and
+            prizes vary.
           </p>
-          <div className="callout-heading pt-4"></div>
-          <p className="text-lg"> </p>
-          <section className="hill-listing pt-2">
-            {data.allEvents
-              .sort((a, b) => a.date.localeCompare(b.date))
-              .map((event) => {
-                return (
-                  <HillclimbLink
-                    key={event.title}
-                    event={event}
-                  ></HillclimbLink>
-                );
-              })}
-          </section>
+        </section>
+        <section id="series" className={styles.series}>
+          <h2>How it works</h2>
+          <div>
+            Enter any race and you’re in the series. Earn points on each climb.
+            Your best {numberOfRaces} results determine your standing.
+            <br />
+            <a href="#info">Scoring and categories ↓</a>
+          </div>
+        </section>
+        <section id="join" className={styles.join}>
+          <h2>Stay on top</h2>
+          <p>
+            Get race updates, results and exclusive discounts from BUMPS
+            sponsors.
+          </p>
+          <a
+            className={styles.cta}
+            href="https://bumpshillclimb.substack.com/welcome"
+          >
+            Subscribe ↗
+          </a>
+        </section>
+        <div className={styles.details}>
           <section className="mt-16">
-            <h2 className={`section-heading`} id="involved">
-              Get involved
-            </h2>
+            <h2 id="involved">Get involved</h2>
             <p className="pt-2" style={{maxWidth: "800px"}}>
               BUMPS is a volunteer-run cycling hillclimb series built on
               community, passion, and climbing hard stuff—together. Want to be
@@ -124,9 +96,9 @@ export default async function Home() {
               someone who loves a good hill, there's a way to help.
             </p>
 
-            <div className="grid md:grid-cols-2 mt-8 gap-5">
+            <div className="grid lg:grid-cols-3 mt-8 gap-8">
               <div>
-                <h3 className="subcategory-heading">Volunteers</h3>
+                <h3>Volunteers</h3>
                 <p className="pt-2">We're looking for people who can:</p>
                 <ul className="list-disc list-inside mt-4">
                   <li>
@@ -137,16 +109,13 @@ export default async function Home() {
                   <li>Offer creative or logistical help behind the scenes</li>
                 </ul>
                 <p className="pt-2">
-                  <a
-                    className="body-link"
-                    href="mailto:info@bumpshillclimb.com"
-                  >
+                  <a href="mailto:info@bumpshillclimb.com">
                     Email us to get started!
                   </a>
                 </p>
               </div>
               <div>
-                <h3 className="subcategory-heading">Donors and Sponsors</h3>
+                <h3>Donors and Sponsors</h3>
                 <p className="pt-2">
                   We're seeking support from people and brands who want to:
                 </p>
@@ -160,7 +129,6 @@ export default async function Home() {
                 </ul>
                 <p className="pt-2">
                   <a
-                    className="body-link"
                     href="https://www.figma.com/deck/ir0qbVevAwOxcVOfBdOMQX/BUMPS-for-Sponsors"
                     target="_blank"
                   >
@@ -169,16 +137,13 @@ export default async function Home() {
                 </p>
 
                 <p className="pt-2">
-                  <a
-                    className="body-link"
-                    href="mailto:info@bumpshillclimb.com"
-                  >
+                  <a href="mailto:info@bumpshillclimb.com">
                     Email us to connect!
                   </a>
                 </p>
               </div>
               <div>
-                <h3 className="subcategory-heading">Event Organizers</h3>
+                <h3>Event Organizers</h3>
                 <p className="mt-2">Run a hillclimb? We'd love to:</p>
                 <ul className="list-disc list-inside mt-4">
                   <li>
@@ -193,7 +158,6 @@ export default async function Home() {
                 </ul>
                 <p className="pt-2">
                   <a
-                    className="body-link"
                     href="https://www.figma.com/deck/FGXwSJTEiGEQmdN2MSHOF6/BUMPS-for-Organizers"
                     target="_blank"
                   >
@@ -202,21 +166,14 @@ export default async function Home() {
                 </p>
 
                 <p className="pt-2">
-                  <a
-                    className="body-link"
-                    href="mailto:info@bumpshillclimb.com"
-                  >
-                    Email us directly
-                  </a>
+                  <a href="mailto:info@bumpshillclimb.com">Email us directly</a>
                 </p>
               </div>
             </div>
           </section>
           <section className="mt-16">
-            <h2 className={`section-heading`} id="info">
-              Info
-            </h2>
-            <div className="callout-heading-sm pt-4">
+            <h2 id="info">Series rules</h2>
+            <div className="pt-4">
               The scoring system prioritizes fast times, similar to a time
               trial, over your finishing position.
             </div>
@@ -231,16 +188,14 @@ export default async function Home() {
 
             <p className="pt-2 font-bold">
               Riders accumulate points in{" "}
-              <strong style={{color: "#ffd333"}}>
-                up to {numberOfRaces} races
-              </strong>
-              , and those entering more than {numberOfRaces} races are scored
-              based on their best {numberOfRaces} results.
+              <strong>up to {numberOfRaces} races</strong>, and those entering
+              more than {numberOfRaces} races are scored based on their best{" "}
+              {numberOfRaces} results.
             </p>
 
             <div className="grid md:grid-cols-2 mt-8 gap-5">
               <div>
-                <h3 className="subcategory-heading">Categories</h3>
+                <h3>Categories</h3>
 
                 <div className="grid grid-cols-2 pl-4 pr-4">
                   <div>
@@ -289,7 +244,7 @@ export default async function Home() {
                 </p>
               </div>
               <div>
-                <h3 className="subcategory-heading">Points System</h3>
+                <h3>Points System</h3>
                 <p className="pt-2 pb-2">
                   To calculate your points, use this equation:
                 </p>
@@ -316,9 +271,9 @@ export default async function Home() {
             </div>
           </section>
           <section className="mt-16">
-            <div className="grid md:grid-cols-2 mt-8 gap-5">
+            <div className="mt-8">
               <div>
-                <h3 className="subcategory-heading">Past champions</h3>
+                <h3>Past champions</h3>
                 <table className="mt-2">
                   <thead>
                     <tr>
@@ -330,90 +285,70 @@ export default async function Home() {
                   <tbody>
                     <tr>
                       <td>
-                        <a className="body-link" href="/leaderboard/2025">
-                          2025
-                        </a>
+                        <a href="/leaderboard/2025">2025</a>
                       </td>
-                      <td>Joshua Mcdougal</td>
+                      <td>Joshua McDougal</td>
                       <td>Kristen Kulchinsky</td>
                     </tr>
                     <tr>
                       <td>
-                        <a className="body-link" href="/leaderboard/2024">
-                          2024
-                        </a>
+                        <a href="/leaderboard/2024">2024</a>
                       </td>
                       <td>Cameron Cogburn</td>
                       <td>Kristen Kulchinsky</td>
                     </tr>
                     <tr>
                       <td>
-                        <a className="body-link" href="/leaderboard/2023">
-                          2023
-                        </a>
+                        <a href="/leaderboard/2023">2023</a>
                       </td>
                       <td>Alan Boguslawski</td>
                       <td>Kristen Kulchinsky</td>
                     </tr>
                     <tr>
                       <td>
-                        <a className="body-link" href="/leaderboard/2022">
-                          2022
-                        </a>
+                        <a href="/leaderboard/2022">2022</a>
                       </td>
                       <td>Alan Boguslawski</td>
                       <td>Sonya Bodick</td>
                     </tr>
                     <tr>
                       <td>
-                        <a className="body-link" href="/leaderboard/2021">
-                          2021
-                        </a>
+                        <a href="/leaderboard/2021">2021</a>
                       </td>
                       <td>Erik Levinsohn</td>
                       <td>Julie Smith</td>
                     </tr>
                     <tr>
                       <td>
-                        <a className="body-link" href="/leaderboard/2019">
-                          2019
-                        </a>
+                        <a href="/leaderboard/2019">2019</a>
                       </td>
                       <td>Alan Boguslawski</td>
                       <td>Caroline Roush</td>
                     </tr>
                     <tr>
                       <td>
-                        <a className="body-link" href="/leaderboard/2018">
-                          2018
-                        </a>
+                        <a href="/leaderboard/2018">2018</a>
                       </td>
                       <td>Erik Vandendries</td>
                       <td>Johanna Lawrence</td>
                     </tr>
                     <tr>
                       <td>
-                        <a className="body-link" href="/leaderboard/2015">
-                          2015
-                        </a>
+                        <a href="/leaderboard/2015">2015</a>
                       </td>
                       <td>Chris Yura</td>
                       <td>Victoria Di savino</td>
                     </tr>
                     <tr>
                       <td>
-                        <a className="body-link" href="/leaderboard/2014">
-                          2014
-                        </a>
+                        <a href="/leaderboard/2014">2014</a>
                       </td>
                       <td>Chris Yura</td>
                       <td>Marti Shea</td>
                     </tr>
                     <tr>
                       <td>
-                        <a className="body-link" href="/leaderboard/2013">
-                          2013
-                        </a>
+                        <a href="/leaderboard/2013">2013</a>
                       </td>
                       <td>Eric Follen</td>
                       <td>Silke Wunderwald</td>
@@ -425,9 +360,6 @@ export default async function Home() {
           </section>
         </div>
       </main>
-      <footer>
-        <Footer />
-      </footer>
-    </div>
+    </Editorial>
   );
 }

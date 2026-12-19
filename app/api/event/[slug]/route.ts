@@ -95,7 +95,7 @@ export async function GET(request: NextRequest, context: any) {
 
     if (racesRes.error) {
       console.error("Supabase error:", racesRes.error);
-      return NextResponse.json({races: []}, {status: 200});
+      return NextResponse.json({races: []}, {status: 500});
     }
 
     return NextResponse.json({
