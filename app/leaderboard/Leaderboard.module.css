@@ -241,11 +241,14 @@
   white-space: nowrap;
 }
 .pr {
-  font-size: 12px;
-  font-weight: 800;
-  background: var(--yellow);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
   margin-left: 8px;
-  padding: 3px;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
 }
 .records a {
   padding-block: 20px;
@@ -353,12 +356,46 @@
   .profile p {
     margin-top: 16px;
   }
-  .pr {
-    display: table;
-    margin: 4px 0 0;
-  }
   .records a {
     font-size: 14px;
+  }
+}
+@media (max-width: 767px) {
+  .board .history td {
+    vertical-align: top;
+    line-height: 20px;
+  }
+  .board .history td:first-child {
+    width: 100%;
+    padding-right: 8px;
+  }
+  .history td:first-child a {
+    letter-spacing: -0.025em;
+  }
+  .history td:last-child {
+    padding-left: 8px;
+    white-space: nowrap;
+  }
+  .placements {
+    /* Use the space below the single-line finish time on narrow screens. */
+    margin-right: -7ch;
+  }
+  .placements,
+  .dropped {
+    color: #62635d;
+  }
+  .placements,
+  .history .dropped small {
+    margin-top: 4px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .dropped b {
+    font-weight: 500;
   }
 }
 .badgeGrid {

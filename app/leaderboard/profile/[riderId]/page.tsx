@@ -147,18 +147,18 @@ export default function RiderProfilePage() {
                           >
                             {r.event_name}
                           </Link>
-                          <div className="md:hidden text-xs font-normal mt-1">
-                            Overall {r.overall_rank}/{r.overall_total}
+                          <div className={`md:hidden ${s.placements}`}>
+                            {formatOrdinal(r.overall_rank)} of {r.overall_total}{" "}
+                            overall
                             <br />
-                            Age group {r.category_rank}/{r.category_total}
+                            {formatOrdinal(r.category_rank)} of{" "}
+                            {r.category_total} in age group
                           </div>
                         </td>
                         <td>
                           {r.race_time}
                           {best.get(r.event_slug) === r.race_time && (
-                            <span className={s.pr} title="Personal record">
-                              PR
-                            </span>
+                            <PersonalRecord />
                           )}
                         </td>
                         <td className="hidden md:table-cell">
@@ -167,7 +167,11 @@ export default function RiderProfilePage() {
                         <td className="hidden md:table-cell">
                           {r.category_rank} / {r.category_total}
                         </td>
-                        <td>
+                        <td
+                          className={
+                            counted.has(r.race_id) ? undefined : s.dropped
+                          }
+                        >
                           <b>{r.points}</b>
                           {!counted.has(r.race_id) && (
                             <small className="block">Dropped</small>
@@ -208,5 +212,27 @@ export default function RiderProfilePage() {
         </>
       )}
     </>
+  );
+}
+
+function PersonalRecord() {
+  return (
+    <span className={s.pr} title="Personal record">
+      <svg
+        aria-hidden="true"
+        width="16"
+        height="16"
+        viewBox="0 0 20 20"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        fill="none"
+      >
+        <path d="M8 1.5h4M10 2v2m5 2 1.5-1.5" />
+        <circle cx="10" cy="11.5" r="7" fill="var(--yellow)" />
+        <path d="m10 11.5 2.5-3" />
+      </svg>
+      PR
+    </span>
   );
 }
