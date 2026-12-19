@@ -54,13 +54,6 @@ export function HillclimbPage({
             </>
           )}
           {location || event.state}
-          {event.category && (
-            <>
-              {" "}
-              <b>/</b>{" "}
-              {event.category === "HC" ? "HC" : "Cat. " + event.category}
-            </>
-          )}
         </div>
         {activeEvent && note && !pending && <p className="mb-4">{note}</p>}
         <div className={s.actions}>
@@ -96,14 +89,28 @@ export function HillclimbPage({
               <i>%</i>
             </strong>
           </div>
-          {event.gradientProfile?.url && (
-            <Image
-              src={event.gradientProfile.url}
-              width={272}
-              height={112}
-              alt={title + " gradient profile"}
-            />
-          )}
+          {event.gradientProfile?.url ? (
+            <figure>
+              {event.category && (
+                <figcaption>
+                  <small>
+                    {event.category === "HC" ? "HC" : "Cat. " + event.category}
+                  </small>
+                </figcaption>
+              )}
+              <Image
+                src={event.gradientProfile.url}
+                width={272}
+                height={112}
+                alt={title + " gradient profile"}
+              />
+            </figure>
+          ) : event.category ? (
+            <div>
+              <small>Climb category</small>
+              <strong>{event.category}</strong>
+            </div>
+          ) : null}
         </section>
       )}
       {activeEvent && event.blurb && (
