@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {format, parseISO} from "date-fns";
 import {HillclimbEvent} from "../lib/bumps/model";
+import {formatClimbCategory} from "../lib/bumps/utils";
 import s from "./Editorial.module.css";
 
 export function HillclimbLink({event}: {event: HillclimbEvent}) {
@@ -19,7 +20,8 @@ export function HillclimbLink({event}: {event: HillclimbEvent}) {
           {event.note && event.note !== "Date TBD" && ` · ${event.note}`}
         </p>
       </div>
-      <div>
+      <div className={s.climbProfile}>
+        {event.category && <small>{formatClimbCategory(event.category)}</small>}
         {event.gradientProfile?.url && (
           <Image
             src={event.gradientProfile.url}

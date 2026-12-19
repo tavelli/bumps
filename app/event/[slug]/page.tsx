@@ -5,6 +5,13 @@ import EventClientPage from "./EventClientPage";
 import {Metadata, ResolvingMetadata} from "next";
 import {format, parseISO} from "date-fns";
 
+const heroTeasers = new Map([
+  [
+    "high-point",
+    "Climb to New Jersey’s highest point for sweeping views into New York and Pennsylvania.",
+  ],
+]);
+
 const EVENT_QUERY = `query Events($slug: String) {
     event(filter: {slug: {eq: $slug}}) {
       date, location, state, title, blurb, registration, results, activeEvent,
@@ -69,7 +76,11 @@ export default async function EventPage({params}: Props) {
 
   return (
     <Editorial>
-      <EventClientPage key={slug} slug={slug} initialDatoData={data.event}>
+      <EventClientPage
+        key={slug}
+        slug={slug}
+        initialDatoData={{...data.event, heroTeaser: heroTeasers.get(slug)}}
+      >
         <RaceNav />
       </EventClientPage>
     </Editorial>

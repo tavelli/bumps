@@ -84,8 +84,14 @@
   padding: 15px 21px;
   white-space: nowrap;
 }
-.nav .cta {
-  padding: 11px 17px;
+.leaderboardLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 0;
+  font-size: 14px;
+  color: white;
+  text-shadow: 0 1px 3px #0006;
 }
 .page .cta:hover {
   background: white;
@@ -152,10 +158,22 @@
   position: absolute;
   bottom: 2vw;
   right: var(--pad);
-  text-align: right;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 14px;
+  color: #ddd;
   font-size: 12px;
-  line-height: 1.8;
+  line-height: 1.5;
   text-shadow: 0 1px 4px black;
+}
+.credit a {
+  text-decoration: none;
+}
+.credit > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 .calendar,
 .series,
@@ -208,6 +226,13 @@
 .stats img {
   filter: brightness(0);
   height: auto;
+  /* Align the summit with the rating despite the transparent right margin. */
+  transform: translateX(6.25%);
+}
+.climbProfile {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
 }
 .row img {
   width: 100%;
@@ -415,6 +440,13 @@
   font-size: 15px;
   letter-spacing: 0.02em;
 }
+.eventTeaser {
+  max-width: min(48vw, 560px);
+  margin: -0.75vw 0 2vw;
+  font-size: 18px;
+  text-wrap: pretty;
+  text-shadow: 0 1px 4px #0009;
+}
 .meta b {
   margin: 0 10px;
   color: var(--yellow);
@@ -453,7 +485,9 @@
   white-space: nowrap;
 }
 .stats img {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
+  margin-left: auto;
   height: 1.12em;
   padding-bottom: 0.06em;
   object-fit: contain;
@@ -641,7 +675,6 @@
   .cta {
     font-size: 12px;
   }
-  .nav .cta,
   .cta {
     padding: 12px 15px;
     gap: 12px;
@@ -678,7 +711,7 @@
   .credit {
     position: static;
     padding-bottom: 14px;
-    text-wrap: balance;
+    justify-content: flex-start;
   }
   .calendar,
   .series,
@@ -709,7 +742,7 @@
   .row strong {
     font-size: clamp(16px, 4.6vw, 25px);
   }
-  .row div:nth-child(3) {
+  .climbProfile {
     display: none;
   }
 
@@ -731,6 +764,9 @@
   .event h1 {
     max-width: 100%;
     font-size: 14vw;
+  }
+  .eventTeaser {
+    display: none;
   }
   .back {
     margin: 24px 0 32vw;

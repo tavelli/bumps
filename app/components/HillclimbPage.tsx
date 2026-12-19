@@ -3,6 +3,7 @@ import Link from "next/link";
 import {format, parseISO} from "date-fns";
 import Markdown from "marked-react";
 import {HillclimbEvent} from "../lib/bumps/model";
+import {formatClimbCategory} from "../lib/bumps/utils";
 import s from "./Editorial.module.css";
 
 export function HillclimbPage({
@@ -55,6 +56,9 @@ export function HillclimbPage({
           )}
           {location || event.state}
         </div>
+        {activeEvent && event.heroTeaser && (
+          <p className={s.eventTeaser}>{event.heroTeaser}</p>
+        )}
         {activeEvent && note && !pending && <p className="mb-4">{note}</p>}
         <div className={s.actions}>
           {register && (
@@ -93,9 +97,7 @@ export function HillclimbPage({
             <figure>
               {event.category && (
                 <figcaption>
-                  <small>
-                    {event.category === "HC" ? "HC" : "Cat. " + event.category}
-                  </small>
+                  <small>{formatClimbCategory(event.category)}</small>
                 </figcaption>
               )}
               <Image

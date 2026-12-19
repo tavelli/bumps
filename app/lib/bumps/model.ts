@@ -5,6 +5,7 @@ export interface HillclimbEvent {
   state: string;
 
   blurb: string;
+  heroTeaser?: string;
   date: string;
   location: string;
   registration: string;

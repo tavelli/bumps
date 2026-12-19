@@ -89,8 +89,8 @@ export default function RiderProfilePage() {
             <section className={s.content}>
               <div className={s.controls}>
                 <h2>Race results</h2>
-                <label htmlFor="year-filter">
-                  Season{" "}
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="year-filter">Season</label>
                   <select
                     id="year-filter"
                     value={year}
@@ -102,7 +102,7 @@ export default function RiderProfilePage() {
                       <option key={y}>{y}</option>
                     ))}
                   </select>
-                </label>
+                </div>
               </div>
               {standing && (
                 <div className={s.totals}>
@@ -206,6 +206,7 @@ export default function RiderProfilePage() {
             </section>
             <section className={s.badges}>
               <h2>Climb badges</h2>
+              <p className="mt-2 text-sm text-white/75">Lifetime finishes by climb</p>
               <BadgeList badges={badgeList} results={results} />
             </section>
           </main>
