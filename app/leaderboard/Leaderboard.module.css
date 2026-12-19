@@ -1,0 +1,422 @@
+.board {
+  min-height: 80vh;
+}
+.nav,
+.hero,
+.profile,
+.badges {
+  padding-inline: var(--pad);
+  color: white;
+  background: var(--ink);
+}
+.nav {
+  position: relative;
+  z-index: 1;
+}
+.hero,
+.profile {
+  position: relative;
+  isolation: isolate;
+  padding-block: 4vw;
+}
+.hero:before,
+.profile:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: grayscale(1);
+  background:
+    linear-gradient(90deg, #111210 32%, #111210cd 47%, transparent 78%),
+    linear-gradient(#11121077, transparent 65%, #11121077),
+    url("/headers/cogburn.webp") right 63%/60% auto no-repeat;
+}
+.profile:before {
+  background:
+    linear-gradient(90deg, #111210 25%, transparent),
+    url("/bumps-logo-letters.svg") 95% center/36% auto no-repeat;
+  opacity: 0.12;
+}
+.board h1 {
+  font-size: min(8vw, 142px);
+  margin: 1.6vw 0 0;
+  overflow-wrap: anywhere;
+}
+.board h2 {
+  font-size: clamp(36px, 4vw, 72px);
+}
+.hero > p,
+.hero > a,
+.profile > a,
+.profile p,
+.years strong,
+.controls label {
+  font:
+    600 12px Menlo,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.profile p {
+  margin-top: 2vw;
+}
+.hero > div {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 2.6vw;
+  font-weight: 650;
+  font-size: 14px;
+}
+.hero > div a:first-child {
+  background: var(--yellow);
+  color: black;
+  padding: 14px 22px;
+}
+.years,
+.lifetime,
+.totals {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.years,
+.lifetime {
+  padding: 1.25vw var(--pad);
+  background: var(--yellow);
+}
+.years a {
+  font-weight: 700;
+  padding: 10px 1vw;
+  font-variant-numeric: tabular-nums;
+}
+.years [aria-current] {
+  color: white;
+  background: var(--ink);
+}
+.content,
+.badges {
+  padding: 4vw var(--pad) 5vw;
+}
+.overall,
+.groups > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4vw 6vw;
+}
+.podium h3 {
+  font: 400 clamp(28px, 3.1vw, 54px) var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+.podium h3 a,
+.podium > a,
+.controls,
+.records a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.podium h3 span {
+  font:
+    500 24px Inter,
+    sans-serif;
+}
+.podium h3 {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 14px;
+}
+.podium > a {
+  border-bottom: 1px solid #0003;
+  padding-block: 17px;
+  font-size: clamp(15px, 1.35vw, 24px);
+  font-variant-numeric: tabular-nums;
+}
+.podium > a:hover {
+  background: #ffbf001c;
+}
+.podium b {
+  padding: 6px 9px;
+  font:
+    700 15px Menlo,
+    monospace;
+}
+.podium [data-rank="1"] {
+  background: var(--yellow);
+}
+.podium strong {
+  margin-right: auto;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.podium > a span {
+  white-space: nowrap;
+}
+.podium .full {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 650;
+  border-bottom: 2px solid var(--yellow);
+  padding-bottom: 5px;
+}
+.groups,
+.records {
+  margin-top: 5vw;
+}
+.groups h2,
+.records h2,
+.badges h2 {
+  margin-bottom: 2.5vw;
+}
+.groups > div {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 3.5vw;
+}
+.groups h3 {
+  font-family: inherit;
+  font-size: 22px;
+  text-transform: none;
+  font-weight: 700;
+}
+.groups .podium > a {
+  font-size: 15px;
+  padding-block: 12px;
+}
+.groups b {
+  font-size: 13px;
+}
+.controls > div {
+  margin: 0;
+}
+.controls label {
+  color: #444;
+}
+.controls select {
+  background: white;
+  color: black;
+  border: 1px solid #aaa;
+  appearance: auto;
+  padding: 10px;
+  text-transform: none;
+  font:
+    550 14px Arial,
+    sans-serif;
+  letter-spacing: 0;
+}
+.controls > label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lifetime,
+.totals {
+  padding-block: 2vw;
+}
+.lifetime div,
+.totals div {
+  flex: 1;
+  border-left: 1px solid #0004;
+  padding-left: 4vw;
+}
+.lifetime div:first-child,
+.totals div:first-child {
+  border: 0;
+  padding: 0;
+}
+.lifetime strong,
+.totals strong {
+  display: block;
+  font: 400 clamp(24px, 3.5vw, 68px)/1.2 var(--display);
+  margin-top: 6px;
+}
+.totals {
+  border-block: 1px solid #0004;
+  margin-top: 28px;
+}
+.board .history td:first-child {
+  width: 35%;
+  overflow-wrap: anywhere;
+}
+.board .history td:nth-child(2) {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.pr {
+  font-size: 10px;
+  font-weight: 800;
+  background: var(--yellow);
+  margin-left: 8px;
+  padding: 3px;
+}
+.records a {
+  padding-block: 20px;
+  border-bottom: 1px solid #0004;
+  font-size: 18px;
+}
+.records strong {
+  margin-right: auto;
+}
+.records span {
+  white-space: nowrap;
+}
+@media (max-width: 1050px) {
+  .groups > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .years {
+    flex-wrap: wrap;
+    justify-content: start;
+    gap: 5px;
+  }
+  .years a {
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .hero,
+  .profile,
+  .content,
+  .badges {
+    padding-block: 34px;
+  }
+  .hero:before {
+    background:
+      linear-gradient(90deg, #111210 3%, #11121088 60%, #11121044),
+      linear-gradient(transparent, #111210aa),
+      url("/headers/cogburn.webp") 12% 60% / cover;
+  }
+  .board h1 {
+    font-size: 13vw;
+    margin-top: 18px;
+  }
+  .hero h1 span {
+    display: block;
+  }
+  .hero > p,
+  .hero > a,
+  .profile > a,
+  .profile p,
+  .years strong,
+  .controls label {
+    font-size: 10px;
+  }
+  .hero > div {
+    font-size: 12px;
+    gap: 18px;
+    margin-top: 24px;
+  }
+  .hero > div a:first-child {
+    padding: 13px;
+  }
+  .years {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    text-align: center;
+    padding-block: 12px;
+    gap: 2px;
+  }
+  .years strong {
+    display: none;
+  }
+  .years a {
+    padding: 10px 0;
+    font-size: 13px;
+  }
+  .overall,
+  .groups > div {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+  .groups,
+  .records {
+    margin-top: 48px;
+  }
+  .groups h2,
+  .records h2,
+  .badges h2 {
+    margin-bottom: 24px;
+  }
+  .controls {
+    align-items: start;
+    flex-wrap: wrap;
+    gap: 22px;
+  }
+  .controls select {
+    font-size: 13px;
+  }
+  .lifetime,
+  .totals {
+    padding-block: 20px;
+    gap: 6px;
+  }
+  .lifetime div,
+  .totals div {
+    border: 0;
+    padding: 0;
+    flex: auto;
+  }
+  .board small {
+    font-size: clamp(8px, 2.3vw, 11px);
+    letter-spacing: 0;
+  }
+  .lifetime strong,
+  .totals strong {
+    font-size: 6vw;
+  }
+  .profile p {
+    margin-top: 16px;
+  }
+  .pr {
+    display: table;
+    margin: 4px 0 0;
+  }
+  .records a {
+    font-size: 14px;
+  }
+}
+.badgeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 105px), 1fr));
+  gap: 24px 12px;
+}
+.badgeGrid a {
+  font-size: 11px;
+  text-align: center;
+  text-transform: uppercase;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+.badgeGrid a div {
+  position: relative;
+  width: min(100%, 96px);
+  aspect-ratio: 1;
+  margin: 0 auto 15px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #ffffff38;
+}
+.badgeGrid b {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--yellow);
+  color: black;
+  padding: 3px 6px;
+  font-size: 13px;
+}
+.legacy {
+  color: var(--yellow);
+  font-weight: 650;
+  font-size: 14px;
+  margin-top: 28px;
+  padding-block: 8px;
+}
+@media (max-width: 760px) {
+  .badgeGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .badgeGrid a div {
+    max-width: 78px;
+  }
+}

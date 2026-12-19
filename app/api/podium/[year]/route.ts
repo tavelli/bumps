@@ -17,7 +17,7 @@ export async function GET(request: NextRequest, context: any) {
       console.error("Supabase error:", error);
       return NextResponse.json(
         {results: [], error: error.message},
-        {status: 200},
+        {status: 500},
       );
     }
 

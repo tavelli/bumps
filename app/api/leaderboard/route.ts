@@ -21,6 +21,7 @@ export async function GET(request: NextRequest) {
       .select("*", {count: "exact"})
       .eq("year", selectedYear)
       .order("season_points", {ascending: false})
+      .order("rider_id", {ascending: true})
       .range(offset, offset + itemsPerPage - 1);
 
     // Apply Category Logic
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
 
     if (error) {
       console.error("Supabase error:", error);
-      return NextResponse.json({results: [], count: 0}, {status: 200});
+      return NextResponse.json({results: [], count: 0}, {status: 500});
     }
 
     return NextResponse.json({results: results || [], count: count || 0});
