@@ -1,6 +1,8 @@
 import {Suspense} from "react";
 import {notFound} from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
+import cover from "@/public/headers/cogburn.webp";
 import {years} from "@/app/lib/bumps/const";
 import Standings from "./Standings";
 import s from "../Leaderboard.module.css";
@@ -15,6 +17,13 @@ export default async function YearPage({params}: Props) {
   return (
     <>
       <header className={s.hero}>
+        <Image
+          src={cover}
+          alt=""
+          preload
+          fetchPriority="high"
+          sizes="(max-width: 760px) 100vw, 60vw"
+        />
         <Link href={`/leaderboard?year=${year}`}>← Season podiums</Link>
         <h1>
           <span>{year}</span> Standings

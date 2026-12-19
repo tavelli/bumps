@@ -2,6 +2,7 @@ import localFont from "next/font/local";
 import {Unbounded} from "next/font/google";
 
 export const unbounded = Unbounded({
+  preload: false,
   variable: "--font-unbounded",
   subsets: ["latin"],
 });
@@ -19,6 +20,7 @@ export const uniteaSans = localFont({
       weight: "700",
     },
   ],
+  preload: false,
   variable: "--font-unitea-sans",
   display: "swap",
 });

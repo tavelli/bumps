@@ -9,10 +9,11 @@ import s from "./Editorial.module.css";
 
 const display = Anton({
   weight: "400",
+  preload: true,
   subsets: ["latin"],
   variable: "--display",
 });
-const body = Inter({subsets: ["latin"]});
+const body = Inter({preload: true, subsets: ["latin"]});
 
 export function Editorial({children}: {children: React.ReactNode}) {
   return (

@@ -34,8 +34,9 @@ export function Header({children}: {children: React.ReactNode}) {
           src={`/headers/${champ.photo}.webp`}
           alt={`${champ.name}, 2025 ${champ.category} Champion, racing uphill`}
           fill
-          priority
-          sizes="100vw"
+          preload
+          fetchPriority="high"
+          sizes="(max-width: 760px) 100vw, 77vw"
           style={{
             objectPosition: champ.photo === "josh" ? "50% 28%" : "68% 42%",
           }}

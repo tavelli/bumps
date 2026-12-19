@@ -29,7 +29,8 @@ export function HillclimbPage({
           <Image
             src={event.aiCoverPhotoAlt.url}
             fill
-            priority
+            preload
+            fetchPriority="high"
             sizes="100vw"
             alt=""
           />
