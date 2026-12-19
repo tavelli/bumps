@@ -1,31 +1,11 @@
 import "@/styles/globals.css";
 import type {Metadata} from "next";
 import {unbounded, uniteaSans} from "@/app/fonts";
+import {isPreviewBuild} from "@/app/lib/datocms";
 import Script from "next/script";
 
 export const metadata: Metadata = {
-  title: "Bike Up the Mountain Point Series (BUMPS)",
-  description:
-    "A yearlong competition featuring some of the most challenging and well-established cycling hill climb events in the United States.",
-  openGraph: {
-    title: "Bike Up the Mountain Point Series (BUMPS)",
-    description: "A yearlong contest featuring premier U.S. hill climb races.",
-    type: "website",
-    url: "https://bumpshillclimb.com/",
-    images: [
-      {
-        url: "https://bumpshillclimb.com/bumps-social-card.jpg",
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Bike Up the Mountain Point Series (BUMPS)",
-    description: "A yearlong contest featuring premier U.S. hill climb races.",
-    images: ["https://bumpshillclimb.com/bumps-social-card.jpg"],
-  },
+  robots: isPreviewBuild ? {index: false, follow: false} : undefined,
   icons: {
     apple: "/apple-touch-icon.png",
     icon: [

@@ -2,7 +2,7 @@
 
 ## Before launch
 
-- [ ] Limit DatoCMS drafts to preview builds. Check the public calendar, event pages, metadata and generated routes against published content.
+- [x] Limit DatoCMS drafts to preview builds. Check the public calendar, event pages, metadata and generated routes against published content.
 - [ ] Show the overall or category rank supplied by the race API. Verify that tied riders share a rank, including across pages.
 - [ ] Keep the selected season when following a rider link from historical race results.
 - [ ] Restore mobile access to Race calendar, How it works and Newsletter in the main navigation.
