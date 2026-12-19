@@ -87,10 +87,15 @@ export default function RiderProfilePage() {
           <RiderStatsLifetime results={results} />
           <main>
             <section className={s.content}>
-              <div className={s.controls}>
+              <div className={`${s.controls} ${s.profileControls}`}>
                 <h2>Race results</h2>
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="year-filter">Season</label>
+                <div className="flex items-center gap-2">
+                  <label
+                    className="sr-only md:not-sr-only"
+                    htmlFor="year-filter"
+                  >
+                    Season
+                  </label>
                   <select
                     id="year-filter"
                     value={year}
