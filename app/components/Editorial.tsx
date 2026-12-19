@@ -69,9 +69,21 @@ export function RaceNav() {
       <div>
         <Link href="/#events">Race calendar</Link>
         <Link href="/#series">How it works</Link>
-        <Link href="/#join">Newsletter</Link>
       </div>
-      <Link className={s.cta} href="/leaderboard">
+      <Link className={s.leaderboardLink} href="/leaderboard">
+        <svg
+          aria-hidden="true"
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2v1q0 5 5 5M18 5h4v1q0 5-5 5M12 15v3q0 3-4 3h8q-4 0-4-3" />
+        </svg>
         Leaderboard
       </Link>
     </nav>

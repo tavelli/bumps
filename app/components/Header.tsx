@@ -2,7 +2,6 @@
 import {useEffect, useState} from "react";
 import Image from "next/image";
 import {RiderName} from "./RiderName";
-import {latestYear} from "../lib/bumps/const";
 import s from "./Editorial.module.css";
 
 const champions = [
@@ -33,7 +32,7 @@ export function Header({children}: {children: React.ReactNode}) {
       <div className={s.photo}>
         <Image
           src={`/headers/${champ.photo}.webp`}
-          alt=""
+          alt={`${champ.name}, 2025 ${champ.category} Champion, racing uphill`}
           fill
           priority
           sizes="100vw"
@@ -44,27 +43,31 @@ export function Header({children}: {children: React.ReactNode}) {
       </div>
       {children}
       <div className={s.copy}>
-        <div className={s.label}>
-          {latestYear} / Bike Up the Mountain Point Series
-        </div>
+        <div className={s.label}>Bike Up the Mountain Point Series</div>
         <h1>
-          Race up the
+          Bike up the
           <br />
           <span>mountain.</span>
         </h1>
         <p>
-          A season of cycling hill climbs across the Northeast. Your best four
-          finishes count.
+          Chase the podium or beat your own time on some of the Northeast’s
+          toughest climbs.
         </p>
         <a href="#events" className={s.cta}>
           Explore the races
         </a>
       </div>
       <div className={s.credit}>
-        <RiderName name={champ.name} rider_id={champ.id} /> / 2025{" "}
-        {champ.category} Champion
-        <br />
-        <small>Photo by {champ.credit}</small>
+        <RiderName name={champ.name} rider_id={champ.id} />
+        <span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+            <path d="M2 8a2 2 0 0 1 2-2h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+          <span className="sr-only">Photo by </span>
+          {champ.credit}
+        </span>
       </div>
     </header>
   );

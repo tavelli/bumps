@@ -1,5 +1,9 @@
 import {EventLegend} from "./model";
 
+export function formatClimbCategory(category: string) {
+  return category === "HC" ? category : `Cat. ${category}`;
+}
+
 export const getRiderCategory = (
   birthYear: number,
   gender: string,
