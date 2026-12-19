@@ -3,3 +3,66 @@ python3 bumps_import_db.py --race-index 1
 python3 bumps_import_db.py --start-index 1
 
 python3 bumps_import_db.py --refresh-only
+
+## Staging
+
+Use a separate Supabase project and a separate, access-controlled Next.js
+deployment. Set these variables on the staging deployment before building it.
+
+```dotenv
+BUMPS_ENV=staging
+BUMPS_STAGING_SUPABASE_PROJECT_REF=<staging-project-ref>
+NEXT_PUBLIC_SUPABASE_URL=https://<staging-project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<staging-publishable-key>
+NEXT_PUBLIC_DATOCMS_READONLY_TOKEN=<read-only-DatoCMS-token>
+```
+
+Staging requires the Supabase URL to match the declared staging project and
+rejects the production project. It displays a staging banner, sends noindex
+headers, and skips the production analytics script. Use the hosting provider's
+deployment protection to restrict who can access the site.
+
+The `bumps development` project uses the reporting baseline in
+`supabase/migrations/20261211000000_reporting_baseline.sql` and the synthetic race
+in `supabase/seed.sql`. The baseline recreates the tables, reporting views, and
+functions used by the app and importer. It was applied through the development
+SQL editor. Use it to initialize an empty development database.
+
+To run a local preview, use a separate checkout containing only the development
+credentials. Copy its `.env.staging.local` to `.env.local` and use `npm run dev`.
+
+For a staging import, create a separate ignored `.env.staging.local` file with
+the staging project reference and URL from above plus
+`SUPABASE_SECRET_KEY=<staging-secret-key>`. Keep that key out of the Next.js
+deployment configuration. The following command refreshes staging reporting
+views using only the settings in the specified file.
+
+```sh
+python3 bumps_import_db.py --staging-env .env.staging.local --refresh-only
+```
+
+The original commands above target production. Use synthetic fixture data for
+staging exercises involving rider identity or date of birth.
+
+### Race admin in development
+
+Apply the admin race import and internal race division migrations after the
+reporting baseline. The staging app exposes `/admin` for accounts explicitly allowed in
+`public.bumps_admins`. Create the user in the **bumps development** project's
+Authentication dashboard and confirm their email there. The user chooses their
+password. Add their Auth user ID to the allowlist from that project's SQL editor.
+
+```sql
+INSERT INTO public.bumps_admins (user_id) VALUES ('<development-auth-user-id>');
+```
+
+The importer accepts a timing CSV with `Rider Name`, `Finish Time`, and optional
+`DOB` (or `Date of Birth`). It ignores division, gender, age, and place columns.
+Matched riders use their recorded BUMPS division. Select a BUMPS division when
+adding a new rider. Preview the points after resolving rider matches. Age groups
+use the rider's birth year and race season. Publishing is atomic and a second
+draft for the same event and date cannot overwrite results.
+
+Run `supabase/tests/admin_race_import.sql` against the seeded development project
+to verify authorization, scoring, view refresh, and duplicate protection. The
+test rolls back the data it creates.

@@ -1,0 +1,146 @@
+"use client";
+
+import {useActionState, useMemo, useState} from "react";
+import {normalizeName, type Division} from "@/app/lib/bumps/race-import";
+import {previewRace, publishRace} from "../../actions";
+import {FormError, inputClass, primaryClass} from "../../forms";
+
+export interface ReviewRow {
+  row: number;
+  name: string;
+  birth: string;
+  time: string;
+  suggestedIds: number[];
+  automaticId: number | null;
+}
+
+export interface RiderOption {
+  id: number;
+  name: string;
+  division: Division;
+  birthYear: number | null;
+}
+
+function divisionLabel(division: Division | undefined) {
+  return division ? division === "M" ? "Men" : "Women" : "—";
+}
+
+function riderLabel(rider: RiderOption) {
+  return `${rider.name}${rider.birthYear ? ` (${rider.birthYear})` : ""} · ${divisionLabel(rider.division)} · #${rider.id}`;
+}
+
+function RiderPicker({row, value, choose, riders, byId}: {
+  row: ReviewRow;
+  value: string;
+  choose: (value: string) => void;
+  riders: RiderOption[];
+  byId: Map<number, RiderOption>;
+}) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const term = normalizeName(search);
+  const found = term ? riders.filter(rider => normalizeName(rider.name).includes(term) || String(rider.id) === search.trim()).slice(0, 8) : [];
+  const options = [...row.suggestedIds];
+  if (value && !value.startsWith("new:") && !options.includes(Number(value))) options.unshift(Number(value));
+
+  return (
+    <div className="min-w-56">
+      <select aria-label={`Rider match for ${row.name}, row ${row.row}`}
+        className={inputClass} value={value} onChange={event => choose(event.target.value)}>
+        <option value="" disabled>Choose rider</option>
+        {options.map(id => {
+          const rider = byId.get(id);
+          return rider ? <option key={id} value={id}>{riderLabel(rider)}</option> : null;
+        })}
+        <option value="new:M">New rider · Men</option>
+        <option value="new:W">New rider · Women</option>
+      </select>
+      <button type="button" onClick={() => setSearchOpen(!searchOpen)} aria-expanded={searchOpen}
+        className="mt-1 text-sm text-[#ffd333] hover:underline">{searchOpen ? "Close search" : "Find another rider"}</button>
+      {searchOpen && (
+        <div className="mt-2 space-y-2">
+          <input className={inputClass} value={search} onChange={event => setSearch(event.target.value)}
+            aria-label={`Search riders for row ${row.row}`} placeholder="Name or rider ID"
+            onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); }} />
+          {term && found.length === 0 && <p className="text-sm text-white/65">No matching riders</p>}
+          {found.map(rider => <button key={rider.id} type="button" className="block text-left text-sm hover:underline"
+            onClick={() => { choose(String(rider.id)); setSearchOpen(false); }}>{riderLabel(rider)}</button>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ReviewForm({uploadId, rows, riders}: {uploadId: string; rows: ReviewRow[]; riders: RiderOption[]}) {
+  const [publishState, publishAction, publishing] = useActionState(publishRace.bind(null, uploadId), {error: ""});
+  const [preview, previewAction, previewing] = useActionState(previewRace.bind(null, uploadId), {error: ""});
+  const [selected, setSelected] = useState<Record<number, string>>(() =>
+    Object.fromEntries(rows.map(row => [row.row, row.automaticId === null ? "" : String(row.automaticId)])));
+  const byId = useMemo(() => new Map(riders.map(rider => [rider.id, rider])), [riders]);
+  const toReview = rows.filter(row => !selected[row.row]);
+  const existingIds = rows.map(row => selected[row.row]).filter(value => value && !value.startsWith("new:"));
+  const duplicateMatch = new Set(existingIds).size !== existingIds.length;
+  const scores = new Map((preview.signature === JSON.stringify(selected) ? preview.scores ?? [] : [])
+    .map(score => [score.row_number, score]));
+  const pending = previewing || publishing;
+  const riderFields = rows.map(row => <input key={row.row} type="hidden"
+    name={`rider-${row.row}`} value={selected[row.row] ?? ""} />);
+
+  return (
+    <div className="grid gap-4">
+      <p aria-live="polite" className="text-sm text-white/75">
+        {rows.length} finishers · {toReview.length} rider {toReview.length === 1 ? "match needs" : "matches need"} review
+      </p>
+      <p className="text-sm text-white/75">Matched riders use their BUMPS division. Choose a division when creating a new rider.</p>
+      <div className="overflow-x-auto rounded-xl border border-white/15 bg-white/5">
+        <table className="w-full text-sm">
+          <thead className="bg-white/10"><tr>
+            <th scope="col">Rider</th><th scope="col">Division</th><th scope="col">Finish time</th>
+            <th scope="col">Place</th><th scope="col">Points</th><th scope="col">Rider match</th>
+          </tr></thead>
+          <tbody className="divide-y divide-white/10">
+            {rows.map(row => {
+              const selection = selected[row.row] ?? "";
+              const score = scores.get(row.row);
+              const division = selection === "new:M" ? "M" : selection === "new:W" ? "W" : byId.get(Number(selection))?.division;
+              return (
+                <tr key={row.row}>
+                  <td className="min-w-40">
+                    <span className="font-semibold">{row.name}</span>
+                    <span className="block text-xs text-white/65">Row {row.row}{row.birth ? ` · ${row.birth}` : ""}</span>
+                  </td>
+                  <td>{divisionLabel(division)}</td>
+                  <td className="whitespace-nowrap tabular-nums">{row.time}</td>
+                  <td>{score?.place ?? "—"}</td><td className="font-bold tabular-nums">{score?.points ?? "—"}</td>
+                  <td><RiderPicker row={row} value={selection} riders={riders} byId={byId}
+                    choose={value => setSelected(current => ({...current, [row.row]: value}))} /></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <FormError error={preview.error || publishState.error} />
+      <FormError error={duplicateMatch ? "A rider is selected for multiple rows. Each finisher needs a different rider." : ""} />
+      <div className="flex flex-wrap items-center gap-3">
+        <form action={previewAction}>
+          {riderFields}
+          <button className={primaryClass} disabled={pending || !!toReview.length || duplicateMatch}>
+            {previewing ? "Calculating…" : "Preview points"}
+          </button>
+        </form>
+        {scores.size === rows.length && (
+          <form action={publishAction}>
+            {riderFields}
+            <input type="hidden" name="preview_signature" value={preview.signature ?? ""} />
+            <input type="hidden" name="preview_divisions"
+              value={JSON.stringify(Object.fromEntries(Array.from(scores, ([row, score]) => [row, score.division])))} />
+            <button className={primaryClass} disabled={pending}>
+              {publishing ? "Publishing…" : "Publish race results"}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

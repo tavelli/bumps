@@ -7,22 +7,13 @@ import time
 from supabase import create_client, Client
 
 import os
-from dotenv import load_dotenv
-
-# Specify the path to your .env.local file
-dotenv_path = '.env.local'
-
-# Load the environment variables from the specified file
-load_dotenv(dotenv_path=dotenv_path)
+from dotenv import dotenv_values, load_dotenv
 
 # --- CONFIGURATION ---
 TRIAL_MODE = True 
-SUPABASE_URL = "https://odwyxdiizeyeznymzwds.supabase.co"
-SUPABASE_KEY = os.getenv('SUPBASE_SECRETY_KEY')
+PRODUCTION_PROJECT_REF = "odwyxdiizeyeznymzwds"
 REQUEST_DELAY_SECONDS = 2.0
 _last_request_at = 0.0
-
-print(f"Using Supabase Key: {SUPABASE_KEY[:8]}...")
 
 # --- EVENT NAME MAPPING ---
 EVENT_NAME_MAP = {
@@ -92,6 +83,10 @@ def get_canonical_name(raw_name):
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Import BUMPS race results.")
+    parser.add_argument(
+        "--staging-env",
+        help="Read staging Supabase settings from this file instead of .env.local.",
+    )
     race_selector = parser.add_mutually_exclusive_group()
     race_selector.add_argument(
         "--start-index",
@@ -111,6 +106,31 @@ def parse_args():
         help="Only refresh reporting views without scraping or uploading race data.",
     )
     return parser.parse_args()
+
+
+def import_client(staging_env):
+    if staging_env:
+        config = dotenv_values(staging_env, interpolate=False)
+        project_ref = config.get("BUMPS_STAGING_SUPABASE_PROJECT_REF")
+        url = (config.get("NEXT_PUBLIC_SUPABASE_URL") or "").rstrip("/")
+        key = config.get("SUPABASE_SECRET_KEY")
+        if (
+            not project_ref
+            or not re.fullmatch(r"[a-z0-9]+", project_ref)
+            or project_ref == PRODUCTION_PROJECT_REF
+            or url != f"https://{project_ref}.supabase.co"
+            or not key
+        ):
+            raise SystemExit("Staging imports require their own Supabase project reference, URL, and secret key.")
+        return create_client(url, key)
+
+    load_dotenv(".env.local")
+    if os.getenv("BUMPS_ENV") == "staging":
+        raise SystemExit("Staging imports require --staging-env.")
+    key = os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPBASE_SECRETY_KEY")
+    if not key:
+        raise SystemExit("A Supabase secret key is required for production imports.")
+    return create_client(f"https://{PRODUCTION_PROJECT_REF}.supabase.co", key)
 
 def refresh_reporting_views(supabase):
     try:
@@ -167,8 +187,7 @@ def fetch_race_details(race_id):
     
     return race_date, rider_times
 
-def scrape_and_upload(year, gender, start_index=0, race_index=None):
-    supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+def scrape_and_upload(supabase: Client, year, gender, start_index=0, race_index=None):
     start_index = max(0, start_index)
     if race_index is not None:
         race_index = max(0, race_index)
@@ -306,8 +325,8 @@ def scrape_and_upload(year, gender, start_index=0, race_index=None):
        
 if __name__ == "__main__":
     args = parse_args()
+    supabase = import_client(args.staging_env)
     if args.refresh_only:
-        supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
         refresh_reporting_views(supabase)
         raise SystemExit
 
@@ -318,6 +337,7 @@ if __name__ == "__main__":
     for year in years:
         for gender in ["M", "W"]:
             scrape_and_upload(
+                supabase,
                 year,
                 gender,
                 start_index=args.start_index,
