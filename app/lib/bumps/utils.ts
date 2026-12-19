@@ -1,4 +1,4 @@
-import {EventLegend} from "./model";
+import type {EventLegend} from "./model";
 
 export function formatClimbCategory(category: string) {
   return category === "HC" ? category : `Cat. ${category}`;
@@ -45,22 +45,10 @@ export const getRacesCountForYear = (year: number): number => {
   return RACES_BY_YEAR[year] ?? 5;
 };
 
-export const formatRaceTime = (timeString: string) => {
-  if (!timeString) return "--:--.00";
-
-  // 1. Remove the leading "00:" hours if they exist
-  let cleanTime = timeString.replace(/^00:/, "");
-
-  // 2. Check for decimal point
-  if (!cleanTime.includes(".")) {
-    // No decimal? Add .00
-    return `${cleanTime}.00`;
-  } else {
-    // Has decimal? Ensure it has 2 digits (e.g., .4 becomes .40)
-    const [time, ms] = cleanTime.split(".");
-    return `${time}.${ms.padEnd(2, "0").substring(0, 2)}`;
-  }
-};
+export function formatRaceTime(time: string) {
+  if (!time) return "--:--";
+  return time.replace(/^00:/, "").replace(/^0(?=\d:)/, "");
+}
 
 export const getOnlyTopLegends = (
   data: EventLegend[],

@@ -6,7 +6,11 @@ import {RiderStatsLifetime} from "@/app/components/RiderLifetimeStats";
 import BadgeList from "@/app/components/ProfileBadges";
 import {ProfileCR} from "@/app/components/ProfileCourseRecord";
 import {badgeList} from "@/app/lib/bumps/const";
-import {formatOrdinal, getRacesCountForYear} from "@/app/lib/bumps/utils";
+import {
+  formatOrdinal,
+  formatRaceTime,
+  getRacesCountForYear,
+} from "@/app/lib/bumps/utils";
 import {RiderResult} from "@/app/lib/bumps/model";
 import {useResults} from "../../useResults";
 import s from "../../Leaderboard.module.css";
@@ -161,10 +165,10 @@ export default function RiderProfilePage() {
                           </div>
                         </td>
                         <td>
-                          {r.race_time}
                           {best.get(r.event_slug) === r.race_time && (
                             <PersonalRecord />
                           )}
+                          {formatRaceTime(r.race_time)}
                         </td>
                         <td className="hidden md:table-cell">
                           {r.overall_rank} / {r.overall_total}
