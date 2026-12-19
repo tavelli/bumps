@@ -1,3 +1,4 @@
+import {formatRaceTime} from "@/app/lib/bumps/utils";
 import Filters from "@/app/components/Filters";
 import {RiderName} from "@/app/components/RiderName";
 import {categories} from "@/app/lib/bumps/const";
@@ -100,7 +101,7 @@ function ResultsTable({race, category}: {race: RaceData; category: string}) {
                     <td className="hidden lg:table-cell">
                       {r.birth_year ? race.race_year - r.birth_year : "—"}
                     </td>
-                    <td>{r.race_time}</td>
+                    <td>{formatRaceTime(r.race_time)}</td>
                     <td>{r.points}</td>
                   </tr>
                 );

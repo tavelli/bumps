@@ -6,13 +6,7 @@ type Props = {
 };
 
 export const Racetime: FunctionComponent<Props> = ({time}) => {
-  const formatted = formatRaceTime(time);
-
-  // Remove leading zero specifically at the start of the string
-  // Use .replace(/^0/, "") to only strip the very first character if it's a zero
-  const trimmed = formatted.replace(/^0/, "");
-
-  const [main, ms] = trimmed.split(".");
+  const [main, ms] = formatRaceTime(time).split(".");
 
   return (
     <span className="font-mono font-bold">

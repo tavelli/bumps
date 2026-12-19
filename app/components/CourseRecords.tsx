@@ -1,3 +1,4 @@
+import {formatRaceTime} from "@/app/lib/bumps/utils";
 import {CourseRecords} from "../lib/bumps/model";
 import {RiderName} from "./RiderName";
 import s from "./Editorial.module.css";
@@ -14,7 +15,7 @@ export function EventCourseRecords({records}: {records: CourseRecords}) {
               <small>
                 {key === "male" ? "Men" : "Women"} / {record.year}
               </small>
-              <strong>{record.race_time}</strong>
+              <strong>{formatRaceTime(record.race_time)}</strong>
               <RiderName name={record.rider_name} rider_id={record.rider_id} />
             </article>
           )
