@@ -67,7 +67,8 @@
   height: 86px;
   border-bottom: 1px solid #ffffff50;
 }
-.nav a {
+.nav a,
+.footer a {
   font-weight: 650;
   text-decoration: none;
   letter-spacing: normal;
@@ -360,9 +361,40 @@
 }
 .footer {
   margin: 0;
-  padding-block: 30px;
+  padding-block: 20px;
   border-top: 1px solid #fff4;
-  flex-wrap: wrap;
+}
+.footer nav {
+  display: flex;
+  gap: clamp(20px, 3vw, 54px);
+}
+.footer a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+}
+.footer img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+.footer svg {
+  color: var(--yellow);
+}
+@media (max-width: 900px) {
+  .footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .footer nav {
+    flex-direction: column;
+    gap: 0;
+  }
+  .footer nav:first-child a:not(:first-child) {
+    padding-left: 27px;
+  }
 }
 .event:after {
   background:
@@ -596,7 +628,6 @@
   }
   .nav,
   .actions,
-  .footer,
   .pages,
   .cta {
     font-size: 12px;
@@ -754,16 +785,5 @@
   }
   .details :is(th, td) {
     vertical-align: top;
-  }
-  .footer {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(3, auto);
-    grid-template-columns: 1fr 1fr;
-    gap: 0 20px;
-    padding-block: 20px;
-  }
-  .footer a {
-    padding-block: 12px;
   }
 }
