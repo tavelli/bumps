@@ -88,7 +88,7 @@ export const eventStats: EventStats[] = [
     elevationGain: 1067,
   },
   {
-    slug: "okemmo",
+    slug: "okemo",
     elevationGain: 2096,
   },
   {
@@ -110,7 +110,7 @@ export const badgeList: BadgeData[] = [
   },
   {
     slug: "crank-the-kanc",
-    name: "Kancamangus Pass",
+    name: "Kancamagus Pass",
     svg: "kanc.svg",
     isLegacy: false,
   },

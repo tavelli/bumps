@@ -1,3 +1,4 @@
+import {Editorial, RaceNav} from "@/app/components/Editorial";
 import {request} from "@/app/lib/datocms";
 import {ALL_EVENTS_QUERY} from "@/app/lib/bumps/utils";
 import EventClientPage from "./EventClientPage";
@@ -13,7 +14,7 @@ const EVENT_QUERY = `query Events($slug: String) {
 }`;
 
 interface Props {
-  params: {slug: string};
+  params: Promise<{slug: string}>;
 }
 
 export async function generateStaticParams() {
@@ -51,7 +52,7 @@ export async function generateMetadata(
 
   return {
     title: `${data?.event?.title || ""} - BUMPS Hillclimb Series`,
-    description: `Challenge ${data.event?.elevationGain} ft of vertical gain at the ${data.event?.title} Hillclimb${data.event?.activeEvent ? ` ${format(parseISO(data.event.date), "PP")}` : ""} in ${data.event?.location}. See official race results, course records, and event details here.`,
+    description: `Challenge ${data.event?.elevationGain} ft of vertical gain at the ${data.event?.title} Hillclimb${data.event?.activeEvent && data.event.date && data.event.note !== "Date TBD" ? ` ${format(parseISO(data.event.date), "PP")}` : ""} in ${data.event?.location}. See official race results, course records, and event details here.`,
   };
 }
 
@@ -66,5 +67,11 @@ export default async function EventPage({params}: Props) {
     excludeInvalid: true,
   });
 
-  return <EventClientPage slug={slug} initialDatoData={data.event} />;
+  return (
+    <Editorial>
+      <EventClientPage key={slug} slug={slug} initialDatoData={data.event}>
+        <RaceNav />
+      </EventClientPage>
+    </Editorial>
+  );
 }

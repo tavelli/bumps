@@ -48,7 +48,7 @@ export async function GET(request: NextRequest, context: any) {
 
     if (error) {
       console.error("Supabase error:", error);
-      return NextResponse.json({results: [], count: 0}, {status: 200});
+      return NextResponse.json({results: [], count: 0}, {status: 500});
     }
 
     return NextResponse.json({results: results || [], count: count || 0});

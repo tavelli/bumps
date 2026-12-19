@@ -1,200 +1,125 @@
 import Filters from "@/app/components/Filters";
-import {Racetime} from "@/app/components/RaceTIme";
-import {RiderRank} from "@/app/components/RiderRank";
+import {RiderName} from "@/app/components/RiderName";
 import {categories} from "@/app/lib/bumps/const";
 import {RaceData} from "@/app/lib/bumps/model";
-import Link from "next/link";
 import {useSearchParams} from "next/navigation";
-import {Suspense, useState, useEffect, useMemo, useRef} from "react";
+import {useState, useEffect, useRef} from "react";
+import s from "@/app/components/Editorial.module.css";
 
-interface ClientProps {
-  slug: string;
-  races: RaceData[];
+interface Result {
+  rider_id: string;
+  rider_name: string;
+  birth_year: number;
+  race_time: string;
+  points: number;
+}
+const pageSize = 10;
+
+export default function EventResults({races}: {races: RaceData[]}) {
+  const params = useSearchParams();
+  const years = races.map((r) => String(r.race_year));
+  const race =
+    races.find((r) => String(r.race_year) === params.get("year")) || races[0];
+  const category = params.get("category") || "Overall Men";
+  return (
+    <>
+      <div className={s.line}>
+        <h2>Results</h2>
+        <Filters years={years} categories={categories} />
+      </div>
+      <ResultsTable
+        key={race.race_id + category}
+        race={race}
+        category={category}
+      />
+    </>
+  );
 }
 
-export default function EventResults({slug, races}: ClientProps) {
-  const searchParams = useSearchParams();
-
-  const [results, setResults] = useState<any[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-
-  const [raceLoading, setRaceLoading] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const tableHeaderRef = useRef<HTMLTableRowElement>(null);
-  const shouldScrollToTableRef = useRef(false);
-  const itemsPerPage = 10;
-
-  const selectedYear = searchParams.get("year");
-  const selectedCat = searchParams.get("category") || "Overall Men";
-
-  const raceYears = useMemo(() => {
-    if (!races) return [];
-    return races
-      .map((r: any) => r.race_year.toString())
-      .sort((a: string, b: string) => parseInt(b) - parseInt(a));
-  }, [races]);
-
-  const raceYear = selectedYear ? selectedYear : raceYears[0];
-
-  // Logic: Reset page on filter change
+function ResultsTable({race, category}: {race: RaceData; category: string}) {
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<{results: Result[]; count: number}>();
+  const [failed, setFailed] = useState(false);
+  const table = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedYear, selectedCat]);
-
-  useEffect(() => {
-    if (!shouldScrollToTableRef.current) return;
-    shouldScrollToTableRef.current = false;
-
-    const tableHeader = tableHeaderRef.current;
-    if (!tableHeader) return;
-
-    const {top, bottom} = tableHeader.getBoundingClientRect();
-    if (top < 0 || bottom > window.innerHeight) {
-      tableHeader.scrollIntoView({behavior: "smooth", block: "start"});
-    }
-  }, [currentPage]);
-
-  const changePage = (page: number) => {
-    shouldScrollToTableRef.current = true;
-    setCurrentPage(page);
-  };
-
-  // Logic: Fetch Paginated Results
-  useEffect(() => {
-    const selectedRaceId = races.find(
-      (r: any) => r.race_year.toString() === raceYear,
-    )?.race_id;
-    if (!selectedRaceId) return;
-
-    setRaceLoading(true);
+    const controller = new AbortController();
     fetch(
-      `/api/race/${selectedRaceId}/?category=${encodeURIComponent(selectedCat)}&page=${currentPage}`,
+      `/api/race/${race.race_id}/?category=${encodeURIComponent(category)}&page=${page}`,
+      {signal: controller.signal},
     )
-      .then((res) => res.json())
-      .then((data) => {
-        setResults(data.results);
-        setTotalCount(data.count);
+      .then((res) => {
+        if (!res.ok) throw Error();
+        return res.json();
       })
-      .finally(() => setRaceLoading(false));
-  }, [selectedYear, selectedCat, currentPage, races]);
+      .then(setData)
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
+  }, [page, race.race_id, category]);
 
+  function changePage(next: number) {
+    if (table.current && table.current.getBoundingClientRect().top < 0)
+      table.current.scrollIntoView();
+    setData(undefined);
+    setPage(next);
+  }
   return (
-    <div>
-      <div className="mt-8 ml-4 lg:ml-0">
-        <Filters
-          years={raceYears}
-          categories={categories}
-          isLeaderboard={false}
-        />
-      </div>
-      {raceLoading && results.length === 0 ? (
-        <div>Loading...</div>
+    <div ref={table} className={s.table}>
+      {failed ? (
+        <p role="alert">Unable to load results. Please refresh the page.</p>
+      ) : !data ? (
+        <p role="status">Loading results…</p>
+      ) : !data.results.length ? (
+        <p>No results in this category.</p>
       ) : (
-        <div className="text-white rounded-lg overflow-hidden">
-          <table className="w-full">
+        <>
+          <table>
             <thead>
-              <tr ref={tableHeaderRef} className="border-b border-gray-700">
-                <th
-                  className="py-4 px-6 text-left text-sm uppercase tracking-wide"
-                  style={{width: "80px"}}
-                >
-                  Rank
-                </th>
-                <th
-                  className="py-4 px-6 text-sm uppercase tracking-wide"
-                  style={{width: "100px"}}
-                >
-                  Time
-                </th>
-                <th
-                  className="hidden md:table-cell  py-4 px-6 text-right text-sm uppercase tracking-wide"
-                  style={{width: "80px"}}
-                >
-                  Points
-                </th>
-                <th className="py-4 px-6 text-left text-sm uppercase tracking-wide">
-                  Name
-                </th>
-                <th
-                  className="hidden lg:table-cell py-4 px-6 text-left text-sm uppercase tracking-wide"
-                  style={{width: "100px"}}
-                >
-                  Age
-                </th>
+              <tr>
+                <th>Rank</th>
+                <th>Rider</th>
+                <th className="hidden lg:table-cell">Age</th>
+                <th>Time</th>
+                <th>Points</th>
               </tr>
             </thead>
             <tbody>
-              {results?.map((r, i) => (
-                <tr
-                  key={r.rider_id + "-selectedCat"}
-                  className="border-b border-gray-800 hover:bg-gray-900 transition-colors"
-                >
-                  <td className="py-4 px-6 font-mono text-base font-bold text-center">
-                    <RiderRank
-                      rank={(currentPage - 1) * itemsPerPage + i + 1}
-                    />
-                  </td>
-                  <td className="py-4 px-6 font-mono text-base">
-                    <Racetime time={r.race_time} />
-
-                    <div className="md:hidden mt-2">{r.points} pts</div>
-                  </td>
-                  <td className="hidden md:table-cell py-4 px-6 font-mono text-base">
-                    {r.points}
-                  </td>
-                  <td className="py-4 px-6 font-semibold">
-                    <Link
-                      href={`/leaderboard/profile/${r.rider_id}`}
-                      className="underline"
-                      prefetch={false}
-                    >
-                      {r.rider_name}
-                    </Link>
-                  </td>
-                  <td className="hidden lg:table-cell py-4 px-6 text-gray-300 font-mono text-base">
-                    {raceYear
-                      ? parseInt(raceYear) - parseInt(r.birth_year)
-                      : "--"}
-                  </td>
-                </tr>
-              ))}
+              {data.results.map((r, i) => {
+                const rank = (page - 1) * pageSize + i + 1;
+                return (
+                  <tr key={r.rider_id}>
+                    <td>
+                      <span className={rank === 1 ? s.winner : undefined}>
+                        {String(rank).padStart(2, "0")}
+                      </span>
+                    </td>
+                    <td>
+                      <RiderName rider_id={r.rider_id} name={r.rider_name} />
+                    </td>
+                    <td className="hidden lg:table-cell">
+                      {r.birth_year ? race.race_year - r.birth_year : "—"}
+                    </td>
+                    <td>{r.race_time}</td>
+                    <td>{r.points}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
-          <div className="flex items-center justify-between px-6 py-4 bg-gray-900 border-t border-gray-700">
-            <div className="text-gray-400">
-              <span className="text-white">
-                <span className="font-semibold ">{totalCount}</span>{" "}
-                <span className="text-sm">participants</span>
-              </span>
-            </div>
-            <div className="flex gap-4">
-              <button
-                onClick={() => changePage(Math.max(1, currentPage - 1))}
-                disabled={currentPage === 1}
-                className="px-3 py-2 text-sm font-bold uppercase letter-spacing-1 border border-white disabled:border-gray-600 disabled:text-gray-600 disabled:cursor-not-allowed hover:outline hover:outline-2 hover:outline-offset-2 hover:outline-white disabled:hover:outline-none"
-              >
-                &lt; Previous
-              </button>
-              {/* <span className="text-sm text-gray-400">
-                  Page{" "}
-                  <span className="font-semibold text-white">
-                    {currentPage}
-                  </span>{" "}
-                  of{" "}
-                  <span className="font-semibold text-white">
-                    {Math.ceil(results.length / itemsPerPage) || 1}
-                  </span>
-                </span> */}
-              <button
-                onClick={() => changePage(currentPage + 1)}
-                disabled={results.length < itemsPerPage}
-                className="px-3 py-2 text-sm font-bold uppercase letter-spacing-1 border border-white disabled:border-gray-600 disabled:text-gray-600 disabled:cursor-not-allowed hover:outline hover:outline-2 hover:outline-offset-2 hover:outline-white disabled:hover:outline-none"
-              >
-                Next &gt;
-              </button>
-            </div>
+          <div className={s.pages}>
+            <span>{data.count} participants</span>
+            <button disabled={page === 1} onClick={() => changePage(page - 1)}>
+              ← Previous
+            </button>
+            <button
+              disabled={page * pageSize >= data.count}
+              onClick={() => changePage(page + 1)}
+            >
+              Next →
+            </button>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

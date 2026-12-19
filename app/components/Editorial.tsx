@@ -1,0 +1,79 @@
+import Image from "next/image";
+import Link from "next/link";
+import {Anton, Inter} from "next/font/google";
+import logo from "@/public/bumps-logo-letters.svg";
+import facebook from "@/public/facebook.svg";
+import instagram from "@/public/instagram.svg";
+import substack from "@/public/substack.svg";
+import s from "./Editorial.module.css";
+
+const display = Anton({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--display",
+});
+const body = Inter({subsets: ["latin"]});
+
+export function Editorial({children}: {children: React.ReactNode}) {
+  return (
+    <div className={`${body.className} ${display.variable} ${s.page}`}>
+      {children}
+      <footer className={s.footer}>
+        <nav aria-label="Series">
+          <Link href="/#events">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            >
+              <rect x="1.5" y="3.5" width="17" height="15" rx="2" />
+              <path d="M6 1.5v4m8-4v4M2 8h16" />
+            </svg>
+            Race calendar
+          </Link>
+          <Link href="/#info">Series rules</Link>
+          <Link href="/#involved">Get involved</Link>
+        </nav>
+        <nav aria-label="Follow BUMPS">
+          <a href="https://www.facebook.com/BikeUpTheMountainPointSeries">
+            <Image src={facebook} width={18} height={18} alt="" />
+            Facebook
+          </a>
+          <a href="https://www.instagram.com/bumpshillclimb/">
+            <Image src={instagram} width={18} height={18} alt="" />
+            Instagram
+          </a>
+          <a
+            href="https://bumpshillclimb.substack.com/"
+            aria-label="Newsletter on Substack"
+          >
+            <Image src={substack} width={16} height={18} alt="" />
+            Newsletter
+          </a>
+        </nav>
+      </footer>
+    </div>
+  );
+}
+export function RaceNav() {
+  return (
+    <nav className={s.nav} aria-label="Main">
+      <Link href="/">
+        <Image src={logo} width={105} alt="BUMPS home" />
+      </Link>
+      <div>
+        <Link href="/#events">Race calendar</Link>
+        <Link href="/#series">How it works</Link>
+        <Link href="/#join">Newsletter</Link>
+      </div>
+      <Link className={s.cta} href="/leaderboard">
+        Leaderboard
+      </Link>
+    </nav>
+  );
+}
