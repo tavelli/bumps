@@ -1,0 +1,111 @@
+.saved {
+  margin-inline: var(--pad);
+  font-variant-numeric: tabular-nums;
+}
+.prompt,
+.header,
+.star {
+  display: flex;
+  align-items: center;
+}
+.prompt {
+  gap: 12px;
+  width: 100%;
+  padding: 18px 0;
+  border-bottom: 1px solid #11121040;
+  text-align: left;
+  font-size: 14px;
+}
+.prompt strong,
+.header button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prompt svg {
+  flex-shrink: 0;
+}
+.prompt:hover svg {
+  fill: var(--yellow);
+}
+.header {
+  justify-content: space-between;
+  padding-top: clamp(26px, 3vw, 48px);
+  margin-bottom: 14px;
+}
+.saved .header h2 {
+  font-size: clamp(30px, 3vw, 52px);
+}
+.header button {
+  font-weight: 700;
+  padding: 12px 0;
+  font-size: 14px;
+}
+.saved table {
+  width: 100%;
+}
+.saved thead {
+  font:
+    600 12px/1.4 Menlo,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-block: 2px solid;
+}
+.saved tr {
+  border-bottom: 1px solid #11121040;
+}
+.saved :is(th, td) {
+  padding: 10px 8px;
+  text-align: right;
+}
+.saved th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.saved tbody th {
+  font-size: clamp(16px, 1.4vw, 22px);
+  overflow-wrap: anywhere;
+}
+.saved .group {
+  text-align: left;
+}
+.saved tbody th span {
+  display: none;
+}
+.saved :is(th, td):last-child {
+  width: 48px;
+  padding: 0;
+}
+.star {
+  min-width: 44px;
+  padding: 0 11px;
+  gap: 8px;
+  height: 44px;
+  justify-content: center;
+}
+.star:hover {
+  background: #ffbf0030;
+}
+.message {
+  font-size: 14px;
+  color: #51514c;
+}
+@media (max-width: 650px) {
+  .saved .group {
+    display: none;
+  }
+  .saved tbody th span {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .saved :is(th, td) {
+    padding-inline: 4px;
+  }
+  .saved :is(th, td):last-child {
+    width: 44px;
+  }
+  .message {
+    font-size: 12px;
+  }
+}
