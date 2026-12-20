@@ -4,7 +4,7 @@ import {useResults} from "../useResults";
 import {useEffect, useState} from "react";
 import s from "./RiderSearch.module.css";
 
-function Matches({term, season}: {term: string; season: string}) {
+function Matches({term}: {term: string}) {
   const {data, error} = useResults<RiderSearchResponse>(
     `/api/rider/search?q=${encodeURIComponent(term)}`,
   );
@@ -20,11 +20,7 @@ function Matches({term, season}: {term: string; season: string}) {
         Showing {data.results.length} matching riders
       </span>
       {data.results.map(({id, name}) => (
-        <Link
-          key={id}
-          href={`/leaderboard/profile/${id}?year=${season}`}
-          prefetch={false}
-        >
+        <Link key={id} href={`/leaderboard/profile/${id}`} prefetch={false}>
           <strong>{name}</strong>
         </Link>
       ))}
@@ -33,7 +29,7 @@ function Matches({term, season}: {term: string; season: string}) {
   );
 }
 
-export function RiderSearch({season}: {season: string}) {
+export function RiderSearch() {
   const [query, setQuery] = useState("");
   const term = query.trim().replace(/\s+/g, " ");
   const [debounced, setDebounced] = useState("");
@@ -78,7 +74,7 @@ export function RiderSearch({season}: {season: string}) {
               ) : term.length < 2 ? (
                 <p>Enter at least two characters.</p>
               ) : term === debounced ? (
-                <Matches term={term} season={season} />
+                <Matches term={term} />
               ) : (
                 <p>Searching…</p>
               )}

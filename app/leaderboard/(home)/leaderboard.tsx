@@ -54,7 +54,7 @@ export function LeaderboardContent({season}: {season: string}) {
           <a href="#groups">Age groups</a>
         </div>
       </header>
-      <RiderSearch key={season} season={season} />
+      <RiderSearch />
       <SeasonGridSelector currentYear={season} />
       <main className={s.content}>
         {error ? (
