@@ -97,7 +97,6 @@ export function RiderSearch({
             </div>
           )}
         </div>
-        <small>All seasons</small>
       </div>
     </section>
   );
