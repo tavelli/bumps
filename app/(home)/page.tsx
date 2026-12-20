@@ -6,7 +6,7 @@ import {Header} from "@/app/components/Header";
 import {HillclimbEvent} from "../lib/bumps/model";
 import {categories, latestYear} from "../lib/bumps/const";
 import Link from "next/link";
-import {ACTIVE_EVENTS_QUERY} from "../lib/bumps/utils";
+import {ACTIVE_EVENTS_QUERY, getRacesCountForYear} from "../lib/bumps/utils";
 import {pageMetadata} from "../lib/seo";
 import {seasonResults} from "../lib/bumps/seasonResults";
 import {easternDate, getRaceStatus, seasonDate} from "../lib/bumps/raceStatus";
@@ -23,7 +23,9 @@ interface HomepageQuery {
   allEvents: HillclimbEvent[];
 }
 
-const numberOfRaces = "four";
+const scoringLimit = getRacesCountForYear(Number(latestYear));
+const raceCountWords: Record<number, string> = {3: "three", 4: "four", 5: "five"};
+const numberOfRaces = raceCountWords[scoringLimit] ?? scoringLimit;
 
 const pastChampions = [
   [2026, [297494, "Bennett Rose"], [280019, "Kristen Kulchinsky"]],
