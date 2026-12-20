@@ -192,7 +192,7 @@
   border-block-start: 1px solid #8887;
   padding: 22px 0;
   display: grid;
-  grid-template-columns: 10% 1fr minmax(110px, 12%) 14%;
+  grid-template-columns: 10% 1fr minmax(110px, 12%) minmax(max-content, 14%);
   gap: 2vw;
   align-items: center;
 }
@@ -242,9 +242,13 @@
   font-size: 13px;
   color: #555;
 }
-.row span:last-child {
+.courseStats {
+  text-transform: none;
   text-align: right;
   white-space: nowrap;
+}
+.courseStats span + span::before {
+  content: " @ ";
 }
 .series,
 .stats {
@@ -405,7 +409,7 @@
   object-fit: contain;
 }
 .footer svg {
-  color: var(--yellow);
+  color: #fff;
 }
 @media (max-width: 900px) {
   .footer {
@@ -745,6 +749,13 @@
   }
   .climbProfile {
     display: none;
+  }
+  .courseStats {
+    display: grid;
+    gap: 4px;
+  }
+  .courseStats span + span::before {
+    content: none;
   }
 
   .row p {
