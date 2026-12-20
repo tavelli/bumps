@@ -19,19 +19,15 @@ function Matches({term, season}: {term: string; season: string}) {
       <span role="status" className="sr-only">
         Showing {data.results.length} matching riders
       </span>
-      {data.results.map(({id, name, years}) => {
-        const year = years.includes(season) ? season : years[0];
-        return (
-          <Link
-            key={id}
-            href={`/leaderboard/profile/${id}?year=${year}`}
-            prefetch={false}
-          >
-            <strong>{name}</strong>
-          </Link>
-        );
-      })}
-
+      {data.results.map(({id, name}) => (
+        <Link
+          key={id}
+          href={`/leaderboard/profile/${id}?year=${season}`}
+          prefetch={false}
+        >
+          <strong>{name}</strong>
+        </Link>
+      ))}
       {data.hasMore && <p>Type more of the name to narrow the results.</p>}
     </>
   );

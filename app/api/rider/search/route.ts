@@ -1,9 +1,43 @@
 import type {RiderSearchResponse} from "@/app/lib/bumps/model";
 import {years} from "@/app/lib/bumps/const";
+import {createClient as createSupabaseClient} from "@supabase/supabase-js";
 import {createClient} from "@/app/lib/supbase/server";
 import {NextRequest, NextResponse} from "next/server";
 
 const limit = 12;
+
+async function findRiders(pattern: string) {
+  // The public client cannot read riders. Keep the importer's server key
+  // separate from user sessions and expose only public profile fields.
+  const key = process.env.SUPBASE_SECRETY_KEY;
+  if (key) {
+    const db = createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, {
+      auth: {persistSession: false, autoRefreshToken: false},
+    });
+    const {data, error} = await db
+      .from("riders")
+      .select("id,name")
+      .ilike("name", pattern)
+      .order("name")
+      .order("id")
+      .limit(limit + 1);
+    if (error) throw error;
+    return data;
+  }
+
+  // Keep deployments without the importer key working via public standings.
+  const db = await createClient();
+  const {data, error} = await db
+    .from("categorized_results")
+    .select("id:rider_id,name:rider_name")
+    .in("year", years)
+    .ilike("rider_name", pattern)
+    .order("rider_name")
+    .order("rider_id")
+    .limit(limit * years.length + 1);
+  if (error) throw error;
+  return Array.from(new Map(data.map((rider) => [rider.id, rider])).values());
+}
 
 export async function GET(request: NextRequest) {
   const term =
@@ -13,33 +47,12 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const supabase = await createClient();
     const literal = term.replace(/[\\%_]/g, "\\$&");
-    // One row per rider per season. Keep each rider's years together and
-    // fetch enough rows to detect another match even for long-time riders.
-    const {data, error} = await supabase
-      .from("categorized_results")
-      .select("rider_id,rider_name,year")
-      .in("year", years)
-      .ilike("rider_name", `%${literal}%`)
-      .order("rider_name")
-      .order("rider_id")
-      .order("year", {ascending: false})
-      .limit(limit * years.length + 1);
-    if (error) throw error;
-
-    const results: RiderSearchResponse["results"] = [];
-    for (const {rider_id, rider_name, year} of data) {
-      const last = results[results.length - 1];
-      if (last?.id === rider_id) {
-        last.years.push(String(year));
-      } else if (results.length === limit) {
-        return NextResponse.json({results, hasMore: true});
-      } else {
-        results.push({id: rider_id, name: rider_name, years: [String(year)]});
-      }
-    }
-    return NextResponse.json({results, hasMore: false});
+    const data = await findRiders(`%${literal}%`);
+    return NextResponse.json<RiderSearchResponse>({
+      results: data.slice(0, limit),
+      hasMore: data.length > limit,
+    });
   } catch (error) {
     console.error("Rider search failed", error);
     return NextResponse.json({error: "search_failed"}, {status: 500});
