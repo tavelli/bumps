@@ -44,15 +44,15 @@ export function Header({children}: {children: React.ReactNode}) {
       </div>
       {children}
       <div className={s.copy}>
-        <div className={s.label}>Bike Up the Mountain Point Series</div>
+        <div className={s.label}>Hillclimb series</div>
         <h1>
           Bike up the
           <br />
           <span>mountain.</span>
         </h1>
         <p>
-          Chase the podium or beat your own time on some of the Northeast’s
-          toughest climbs.
+          Chase the podium or challenge yourself to reach the summit on some of
+          the Northeast’s toughest climbs.
         </p>
         <a href="#events" className={s.cta}>
           Explore the races
