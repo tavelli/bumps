@@ -242,7 +242,9 @@
   font-size: 13px;
   color: #555;
 }
-.row span:last-child {
+.courseStats {
+  display: grid;
+  gap: 4px;
   text-align: right;
   white-space: nowrap;
 }
@@ -405,7 +407,7 @@
   object-fit: contain;
 }
 .footer svg {
-  color: var(--yellow);
+  color: #fff;
 }
 @media (max-width: 900px) {
   .footer {

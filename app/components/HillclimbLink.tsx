@@ -37,10 +37,10 @@ export function HillclimbLink({event, status}: {
           />
         )}
       </div>
-      <span className={s.label}>
-        {event.elevationGain != null &&
-          `${event.elevationGain.toLocaleString("en-US")} ft gain`}
-      </span>
+      <div className={`${s.label} ${s.courseStats}`}>
+        {event.distance != null && <span>{event.distance} mi</span>}
+        {event.gradient != null && <span>{event.gradient}% avg</span>}
+      </div>
     </Link>
   );
 }
