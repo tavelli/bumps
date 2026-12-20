@@ -25,6 +25,20 @@ interface HomepageQuery {
 
 const numberOfRaces = "four";
 
+const pastChampions = [
+  [2026, [297494, "Bennett Rose"], [280019, "Kristen Kulchinsky"]],
+  [2025, [363520, "Joshua McDougal"], [280019, "Kristen Kulchinsky"]],
+  [2024, [1302, "Cameron Cogburn"], [280019, "Kristen Kulchinsky"]],
+  [2023, [154176, "Alan Boguslawski"], [280019, "Kristen Kulchinsky"]],
+  [2022, [154176, "Alan Boguslawski"], [102956, "Sonya Bodick"]],
+  [2021, [10284, "Erik Levinsohn"], [21936, "Julie Smith"]],
+  [2019, [154176, "Alan Boguslawski"], [125471, "Caroline Roush"]],
+  [2018, [6286, "Erik Vandendries"], [165025, "Johanna Lawrence"]],
+  [2015, [40053, "Chris Yura"], [120297, "Victoria Di savino"]],
+  [2014, [40053, "Chris Yura"], [5376, "Marti Shea"]],
+  [2013, [9024, "Eric Follen"], [534, "Silke Wunderwald"]],
+] as const;
+
 async function getHomeData(): Promise<HomepageQuery> {
   const data = await request({
     query: ACTIVE_EVENTS_QUERY,
@@ -231,76 +245,23 @@ export default async function Home() {
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2025">2025</a>
-                  </td>
-                  <td>Joshua McDougal</td>
-                  <td>Kristen Kulchinsky</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2024">2024</a>
-                  </td>
-                  <td>Cameron Cogburn</td>
-                  <td>Kristen Kulchinsky</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2023">2023</a>
-                  </td>
-                  <td>Alan Boguslawski</td>
-                  <td>Kristen Kulchinsky</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2022">2022</a>
-                  </td>
-                  <td>Alan Boguslawski</td>
-                  <td>Sonya Bodick</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2021">2021</a>
-                  </td>
-                  <td>Erik Levinsohn</td>
-                  <td>Julie Smith</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2019">2019</a>
-                  </td>
-                  <td>Alan Boguslawski</td>
-                  <td>Caroline Roush</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2018">2018</a>
-                  </td>
-                  <td>Erik Vandendries</td>
-                  <td>Johanna Lawrence</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2015">2015</a>
-                  </td>
-                  <td>Chris Yura</td>
-                  <td>Victoria Di savino</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2014">2014</a>
-                  </td>
-                  <td>Chris Yura</td>
-                  <td>Marti Shea</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2013">2013</a>
-                  </td>
-                  <td>Eric Follen</td>
-                  <td>Silke Wunderwald</td>
-                </tr>
+                {pastChampions.map(([year, men, women]) => (
+                  <tr key={year}>
+                    <td>
+                      <a href={`/leaderboard/${year}`}>{year}</a>
+                    </td>
+                    {[men, women].map(([id, name]) => (
+                      <td key={id}>
+                        <Link
+                          href={`/leaderboard/profile/${id}?year=${year}`}
+                          prefetch={false}
+                        >
+                          {name}
+                        </Link>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
               </tbody>
             </table>
           </section>
