@@ -21,6 +21,7 @@ export default function Filters({
       updateYear(value);
     } else {
       const params = new URLSearchParams(searchParams?.toString());
+      if (key === "year" && params.get("category")?.endsWith("Nonbinary")) params.delete("category");
       params.set(key, value);
       router.push(`?${params.toString()}`, {scroll: false});
     }
@@ -28,6 +29,7 @@ export default function Filters({
 
   const updateYear = (year: string) => {
     const params = new URLSearchParams(searchParams?.toString());
+    if (params.get("category")?.endsWith("Nonbinary")) params.delete("category");
     router.push(`/leaderboard/${year}/?${params.toString()}`);
   };
 

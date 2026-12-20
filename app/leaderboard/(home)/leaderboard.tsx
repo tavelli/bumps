@@ -11,7 +11,7 @@ import {useResults} from "../useResults";
 import {RiderSearch} from "./RiderSearch";
 import s from "../Leaderboard.module.css";
 
-export function LeaderboardContent({season}: {season: string}) {
+export function LeaderboardContent({season, years}: {season: string; years: string[]}) {
   const saved = useSavedRiders();
   const search = useRef<HTMLInputElement>(null);
   const {data, error} = useResults<{results: PodiumRider[]}>(
@@ -24,6 +24,7 @@ export function LeaderboardContent({season}: {season: string}) {
     groups.get(name)!.push(rider);
   }
   const overall = ["Overall Men", "Overall Women"];
+  if (groups.has("Overall Nonbinary")) overall.push("Overall Nonbinary");
   const ages = Array.from(groups.keys())
     .filter((c) => !overall.includes(c))
     .sort((a, b) =>
@@ -59,7 +60,7 @@ export function LeaderboardContent({season}: {season: string}) {
         </div>
       </header>
       <RiderSearch saved={saved} inputRef={search} />
-      <SeasonGridSelector currentYear={season} />
+      <SeasonGridSelector years={years} currentYear={season} />
       <SavedRiders
         saved={saved}
         season={season}

@@ -28,6 +28,8 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
+  const isStaging = process.env.BUMPS_ENV === "staging";
+
   return (
     <html lang="en" className="full-height" data-scroll-behavior="smooth">
       <head>
@@ -56,20 +58,28 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
       <body
         className={`full-height ${uniteaSans.variable} ${unbounded.variable}`}
       >
+        {isStaging && (
+          <div className="bg-yellow-300 px-4 py-2 text-center font-bold text-black">
+            BUMPS Staging
+          </div>
+        )}
         {children}
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-68R4PHKHGQ"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-          
-            gtag('config', 'G-68R4PHKHGQ');
-          `}
-        </Script>
+        {!isStaging && (
+          <>
+            <Script
+              src="https://www.googletagmanager.com/gtag/js?id=G-68R4PHKHGQ"
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', 'G-68R4PHKHGQ');
+              `}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );

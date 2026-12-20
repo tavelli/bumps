@@ -1,11 +1,12 @@
-import {latestYear, podiumPath, years} from "@/app/lib/bumps/const";
+import {publicYears} from "@/app/lib/bumps/seasons";
+import {latestYear, podiumPath} from "@/app/lib/bumps/const";
 import {pageMetadata} from "@/app/lib/seo";
 import {LeaderboardContent} from "./leaderboard";
 
 type Props = {searchParams: Promise<{year?: string | string[]}>};
 
 async function seasonFor({searchParams}: Props) {
-  const {year} = await searchParams;
+  const [years, {year}] = await Promise.all([publicYears(), searchParams]);
   const selected = Array.isArray(year) ? year[0] : year;
   return selected && years.includes(selected) ? selected : latestYear;
 }
@@ -20,5 +21,5 @@ export async function generateMetadata(props: Props) {
 }
 
 export default async function LeadersPage(props: Props) {
-  return <LeaderboardContent season={await seasonFor(props)} />;
+  return <LeaderboardContent years={await publicYears()} season={await seasonFor(props)} />;
 }

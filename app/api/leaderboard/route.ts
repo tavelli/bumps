@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
     if (!selectedCat.includes("Overall")) {
       query = query.eq("category_label", selectedCat);
     } else {
-      const gender = selectedCat.includes("Men") ? "M" : "W";
+      const gender = selectedCat === "Overall Nonbinary" ? "NB" : selectedCat === "Overall Men" ? "M" : "W";
       query = query.eq("gender", gender);
     }
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import {useSearchParams} from "next/navigation";
 import {useRef, useState} from "react";
 import Filters from "@/app/components/Filters";
-import {years, categories} from "@/app/lib/bumps/const";
+import {withNonbinary} from "@/app/lib/bumps/const";
 import {useResults} from "../useResults";
 import s from "../Leaderboard.module.css";
 import shared from "@/app/components/Editorial.module.css";
@@ -17,7 +17,12 @@ interface Standing {
   season_points: number;
   age_at_race: number;
 }
-export default function Standings({year}: {year: string}) {
+export default function Standings({year, years, nonbinary}: {
+  year: string;
+  years: string[];
+  nonbinary: string[];
+}) {
+  const categories = withNonbinary(nonbinary);
   const category = useSearchParams().get("category") || categories[0];
   return (
     <>

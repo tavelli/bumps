@@ -8,7 +8,6 @@ import {badgeList, podiumPath} from "@/app/lib/bumps/const";
 import {
   formatOrdinal,
   formatRaceTime,
-  getRacesCountForYear,
 } from "@/app/lib/bumps/utils";
 import {RiderResult} from "@/app/lib/bumps/model";
 import {useResults} from "../../useResults";
@@ -48,12 +47,7 @@ export default function RiderProfile({initialName}: {initialName: string}) {
     requested && seasons.includes(requested) ? requested : seasons[0];
   const standing = rider?.standings.find((r) => String(r.year) === year);
   const season = results.filter((r) => String(r.year) === year);
-  const counted = new Set(
-    [...season]
-      .sort((a, b) => b.points - a.points)
-      .slice(0, getRacesCountForYear(Number(year)))
-      .map((r) => r.race_id),
-  );
+  const counted = new Set(season.filter((r) => r.counted).map((r) => r.race_id));
   const best = new Map<string, string>();
   for (const r of results) {
     const previous = best.get(r.event_slug);

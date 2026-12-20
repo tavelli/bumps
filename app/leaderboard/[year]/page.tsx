@@ -4,13 +4,15 @@ import Link from "next/link";
 import Image from "next/image";
 import cover from "@/public/headers/cogburn.webp";
 import {pageMetadata} from "@/app/lib/seo";
-import {podiumPath, years} from "@/app/lib/bumps/const";
+import {publicYears, seasonInfo} from "@/app/lib/bumps/seasons";
+import {podiumPath} from "@/app/lib/bumps/const";
 import Standings from "./Standings";
 import s from "../Leaderboard.module.css";
 
 type Props = {params: Promise<{year: string}>};
 export async function generateMetadata({params}: Props) {
   const {year} = await params;
+  const years = await publicYears();
   if (!years.includes(year)) notFound();
   return pageMetadata(
     `/leaderboard/${year}`,
@@ -20,7 +22,9 @@ export async function generateMetadata({params}: Props) {
 }
 export default async function YearPage({params}: Props) {
   const {year} = await params;
+  const years = await publicYears();
   if (!years.includes(year)) notFound();
+  const {nonbinary} = await seasonInfo(year);
   return (
     <>
       <header className={s.hero}>
@@ -38,7 +42,7 @@ export default async function YearPage({params}: Props) {
       </header>
       <main className={s.content}>
         <Suspense>
-          <Standings year={year} />
+          <Standings year={year} years={years} nonbinary={nonbinary} />
         </Suspense>
       </main>
     </>

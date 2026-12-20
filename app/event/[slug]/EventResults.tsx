@@ -1,13 +1,15 @@
 import {formatRaceTime} from "@/app/lib/bumps/utils";
 import Filters from "@/app/components/Filters";
 import {RiderName} from "@/app/components/RiderName";
-import {categories} from "@/app/lib/bumps/const";
+import {withNonbinary} from "@/app/lib/bumps/const";
 import {RaceData} from "@/app/lib/bumps/model";
 import {useSearchParams} from "next/navigation";
 import {useState, useEffect, useRef} from "react";
 import s from "@/app/components/Editorial.module.css";
 
 interface Result {
+  category_rank: number;
+  overall_rank: number;
   rider_id: string;
   rider_name: string;
   birth_year: number;
@@ -17,6 +19,7 @@ interface Result {
 const pageSize = 10;
 
 export default function EventResults({races}: {races: RaceData[]}) {
+  const [filters, setFilters] = useState<{id: string; extra: string[]}>();
   const params = useSearchParams();
   const years = races.map((r) => String(r.race_year));
   const race =
@@ -26,18 +29,23 @@ export default function EventResults({races}: {races: RaceData[]}) {
     <>
       <div className={s.line}>
         <h2>Results</h2>
-        <Filters years={years} categories={categories} />
+        <Filters years={years} categories={withNonbinary(filters?.id === race.race_id ? filters.extra : [])} />
       </div>
       <ResultsTable
         key={race.race_id + category}
         race={race}
+        onFilters={setFilters}
         category={category}
       />
     </>
   );
 }
 
-function ResultsTable({race, category}: {race: RaceData; category: string}) {
+function ResultsTable({race, category, onFilters}: {
+  race: RaceData;
+  category: string;
+  onFilters: (filters: {id: string; extra: string[]}) => void;
+}) {
   const [page, setPage] = useState(1);
   const [data, setData] = useState<{results: Result[]; count: number}>();
   const [failed, setFailed] = useState(false);
@@ -52,12 +60,16 @@ function ResultsTable({race, category}: {race: RaceData; category: string}) {
         if (!res.ok) throw Error();
         return res.json();
       })
-      .then(setData)
+      .then((response) => {
+        if (controller.signal.aborted) return;
+        setData(response);
+        onFilters({id: race.race_id, extra: response.nonbinary ?? []});
+      })
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true);
       });
     return () => controller.abort();
-  }, [page, race.race_id, category]);
+  }, [page, race.race_id, category, onFilters]);
 
   function changePage(next: number) {
     if (table.current && table.current.getBoundingClientRect().top < 0)
@@ -86,8 +98,8 @@ function ResultsTable({race, category}: {race: RaceData; category: string}) {
               </tr>
             </thead>
             <tbody>
-              {data.results.map((r, i) => {
-                const rank = (page - 1) * pageSize + i + 1;
+              {data.results.map((r) => {
+                const rank = category.startsWith("Overall") ? r.overall_rank : r.category_rank;
                 return (
                   <tr key={r.rider_id}>
                     <td>

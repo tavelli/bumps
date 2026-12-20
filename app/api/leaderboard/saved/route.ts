@@ -1,4 +1,4 @@
-import {years} from "@/app/lib/bumps/const";
+import {publicYears} from "@/app/lib/bumps/seasons";
 import {createClient} from "@/app/lib/supbase/server";
 import {NextRequest, NextResponse} from "next/server";
 
@@ -7,9 +7,9 @@ export async function GET(request: NextRequest) {
   const year = params.get("year") ?? "";
   const ids = (params.get("ids") ?? "").split(",");
   if (
-    !years.includes(year) ||
+    !(await publicYears()).includes(year) ||
     ids.length > 50 ||
-    ids.some((id) => !/^[1-9]\d{0,9}$/.test(id) || Number(id) > 2147483647)
+    ids.some((id) => !/^-?[1-9]\d{0,9}$/.test(id) || Number(id) < -2147483648 || Number(id) > 2147483647)
   ) {
     return NextResponse.json({error: "invalid_request"}, {status: 400});
   }

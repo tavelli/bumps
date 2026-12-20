@@ -40,18 +40,20 @@ export async function GET(request: NextRequest, context: any) {
     if (!selectedCat.includes("Overall")) {
       query = query.eq("category_label", selectedCat);
     } else {
-      const gender = selectedCat.includes("Men") ? "M" : "W";
+      const gender = selectedCat === "Overall Nonbinary" ? "NB" : selectedCat === "Overall Men" ? "M" : "W";
       query = query.eq("gender", gender);
     }
 
-    const {data: results, error, count} = await query;
+    const [{data: results, error, count}, extra] = await Promise.all([
+      query, supabase.rpc("bumps_nb_categories", {season: null, race: Number(raceId)}),
+    ]);
 
     if (error) {
       console.error("Supabase error:", error);
       return NextResponse.json({results: [], count: 0}, {status: 500});
     }
 
-    return NextResponse.json({results: results || [], count: count || 0});
+    return NextResponse.json({results: results || [], nonbinary: extra.data ?? [], count: count || 0});
   } catch (error) {
     console.error("Error fetching leaderboard data:", error);
     return NextResponse.json([], {status: 500});

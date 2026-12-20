@@ -16,25 +16,14 @@ export async function GET(request: NextRequest, context: any) {
       .eq("event_slug", slug)
       .order("race_date", {ascending: false});
 
-    // 2. Fetch the fastest man (Course Record)
-    const maleRecordQuery = supabase
+    const record = (division: string) => supabase
       .from("rider_race_history")
       .select("rider_name, race_time, rider_id, year")
       .eq("event_slug", slug)
-      .eq("gender", "M") // Adjust "M" based on your DB values
+      .eq("gender", division)
       .order("race_time", {ascending: true})
       .limit(1)
-      .single();
-
-    // 3. Fetch the fastest woman (Course Record)
-    const femaleRecordQuery = supabase
-      .from("rider_race_history")
-      .select("rider_name, race_time, rider_id, year")
-      .eq("event_slug", slug)
-      .eq("gender", "W") // Adjust "W" or "F" based on your DB values
-      .order("race_time", {ascending: true})
-      .limit(1)
-      .single();
+      .maybeSingle();
 
     const localLegends = supabase
       .from("event_participation_stats")
@@ -77,6 +66,7 @@ export async function GET(request: NextRequest, context: any) {
       racesRes,
       maleRes,
       femaleRes,
+      nbRes,
       legends,
       points,
       overallWins,
@@ -84,8 +74,9 @@ export async function GET(request: NextRequest, context: any) {
       oldestRes,
     ] = await Promise.all([
       raceQuery,
-      maleRecordQuery,
-      femaleRecordQuery,
+      record("M"),
+      record("W"),
+      record("NB"),
       localLegends,
       mostPoints,
       mostOverallWins,
@@ -103,6 +94,7 @@ export async function GET(request: NextRequest, context: any) {
       records: {
         male: maleRes.data || null,
         female: femaleRes.data || null,
+        nonbinary: nbRes.data || null,
       },
       legends: {
         appearances: legends.data,

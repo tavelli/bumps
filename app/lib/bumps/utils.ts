@@ -11,7 +11,7 @@ export const getRiderCategory = (
   targetYear = Number(latestYear),
 ) => {
   const age = targetYear - birthYear;
-  const genderSuffix = gender === "M" ? "Men" : "Women";
+  const genderSuffix = gender === "NB" ? "Nonbinary" : gender === "M" ? "Men" : "Women";
   let ageGroup = "";
 
   if (age < 20) {
@@ -22,12 +22,14 @@ export const getRiderCategory = (
     ageGroup = "30-39";
   } else if (age >= 40 && age <= 49) {
     ageGroup = "40-49";
-  } else if (age >= 50 && age <= 50) {
+  } else if (age >= 50 && age <= 59) {
     ageGroup = "50-59";
   } else if (age >= 60 && age <= 69) {
     ageGroup = "60-69";
-  } else if (age >= 70 && age <= 79) {
-    ageGroup = "70-79";
+  } else if (age >= 70 && age <= 74) {
+    ageGroup = "70-74";
+  } else if (age >= 75 && age <= 79) {
+    ageGroup = "75-79";
   } else {
     ageGroup = "80+";
   }
