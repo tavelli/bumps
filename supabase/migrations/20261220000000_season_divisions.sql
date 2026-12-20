@@ -2,6 +2,13 @@ BEGIN;
 SET LOCAL search_path = public, pg_catalog;
 SELECT pg_advisory_xact_lock(827199, 1);
 
+-- Preserve the standings users currently see, before any refresh or backfill.
+-- Block direct writers as well as admin operations until the comparison commits.
+LOCK TABLE public.events, public.races, public.riders, public.results IN SHARE ROW EXCLUSIVE MODE;
+CREATE TEMP TABLE bumps_before_standings ON COMMIT DROP AS TABLE public.categorized_results;
+CREATE TEMP TABLE bumps_before_podiums ON COMMIT DROP AS TABLE public.category_leaders;
+CREATE TEMP TABLE bumps_before_results ON COMMIT DROP AS TABLE public.results;
+
 CREATE TABLE public.bumps_seasons (
   year integer PRIMARY KEY CHECK (year BETWEEN 1900 AND 9999),
   best integer NOT NULL CHECK (best > 0),
@@ -664,4 +671,42 @@ RETURNS text[] LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
 $$;
 REVOKE ALL ON FUNCTION public.bumps_nb_categories(integer,integer) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.bumps_nb_categories(integer,integer) TO anon,authenticated;
+
+-- Mandatory cutover check. EXCEPT ALL in both directions catches missing,
+-- extra and duplicate rows, including NULL values, regardless of sort order.
+DO $verify$
+DECLARE
+  mismatch record;
+BEGIN
+  SELECT year, rider_id INTO mismatch FROM (
+    (TABLE pg_temp.bumps_before_standings EXCEPT ALL TABLE public.categorized_results)
+    UNION ALL
+    (TABLE public.categorized_results EXCEPT ALL TABLE pg_temp.bumps_before_standings)
+  ) differences ORDER BY year,rider_id LIMIT 1;
+  IF FOUND THEN
+    RAISE EXCEPTION 'Historical standings changed for season %, rider %. Migration blocked.',
+      mismatch.year, mismatch.rider_id;
+  END IF;
+
+  SELECT year, rider_id INTO mismatch FROM (
+    (TABLE pg_temp.bumps_before_podiums EXCEPT ALL TABLE public.category_leaders)
+    UNION ALL
+    (TABLE public.category_leaders EXCEPT ALL TABLE pg_temp.bumps_before_podiums)
+  ) differences ORDER BY year,rider_id LIMIT 1;
+  IF FOUND THEN
+    RAISE EXCEPTION 'Historical podiums changed for season %, rider %. Migration blocked.',
+      mismatch.year, mismatch.rider_id;
+  END IF;
+
+  SELECT race_id, rider_id INTO mismatch FROM (
+    (TABLE pg_temp.bumps_before_results EXCEPT ALL TABLE public.results)
+    UNION ALL
+    (TABLE public.results EXCEPT ALL TABLE pg_temp.bumps_before_results)
+  ) differences ORDER BY race_id,rider_id LIMIT 1;
+  IF FOUND THEN
+    RAISE EXCEPTION 'Historical results changed for race %, rider %. Migration blocked.',
+      mismatch.race_id, mismatch.rider_id;
+  END IF;
+END;
+$verify$;
 COMMIT;

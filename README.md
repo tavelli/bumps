@@ -90,7 +90,7 @@ privileged user on seeded development data. It rolls back its test records.
 Apply `supabase/migrations/20261220000000_season_divisions.sql` after admin corrections
 in development. It rebuilds the reporting views and assigns the existing profile
 division to each rider's recorded seasons. It stops if a finisher lacks a division.
-Run all three scripts in `supabase/tests` against seeded development data.
+Run all three SQL scripts in `supabase/tests` against seeded development data.
 
 - Under **Seasons**, open a year to select the best results limit, eligible
   events and Nonbinary availability. By default all events count. Existing
@@ -108,3 +108,28 @@ Run all three scripts in `supabase/tests` against seeded development data.
 - To restore a missing 2026 finish, search **Riders** first. Create a profile
   if needed, check its season division, then use **Race results → Add finisher**.
   Never infer a rider's division from a timing file.
+
+### Required historical standings check
+
+Production rollout requires zero differences across every existing season.
+Keep the snapshot and comparison in the same transaction as the reporting
+changes in any production-specific migration. Rehearse on a restored copy
+of production first. Do not run the empty-database baseline on a live schema.
+
+The season migration locks the source tables against writes, then snapshots
+the displayed standings, podiums and stored results before rebuilding views.
+It checks every row in both directions before commit, including overall and
+age-group ranks, category labels, total and best-of points, and race counts.
+Any difference aborts this transaction. Investigate the reported season or
+race and rider before retrying. Do not refresh away discrepancies, skip the
+check or accept a partial match. Earlier committed migrations remain in place.
+Schedule a write pause and allow temporary space for copies of all three datasets.
+
+Run the guard regression in disposable PostgreSQL from the repository root
+with an isolated test dependency:
+
+```sh
+test_dir=$(mktemp -d)
+npm install --prefix "$test_dir" @electric-sql/pglite@0.6.3
+NODE_PATH="$test_dir/node_modules" node --test supabase/tests/standings_guard.cjs
+```
