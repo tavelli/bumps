@@ -3,12 +3,15 @@ import styles from "../components/Editorial.module.css";
 import {request} from "@/app/lib/datocms";
 import {HillclimbLink} from "@/app/components/HillclimbLink";
 import {Header} from "@/app/components/Header";
-
 import {HillclimbEvent} from "../lib/bumps/model";
 import {categories, latestYear} from "../lib/bumps/const";
 import Link from "next/link";
 import {ACTIVE_EVENTS_QUERY} from "../lib/bumps/utils";
 import {pageMetadata} from "../lib/seo";
+import {seasonResults} from "../lib/bumps/seasonResults";
+import {easternDate, getRaceStatus, seasonDate} from "../lib/bumps/raceStatus";
+
+export const revalidate = 300;
 
 export const metadata = pageMetadata(
   "/",
@@ -31,7 +34,10 @@ async function getHomeData(): Promise<HomepageQuery> {
 }
 
 export default async function Home() {
-  const data = await getHomeData();
+  const [data, results] = await Promise.all([getHomeData(), seasonResults()]);
+  const today = easternDate();
+  const sortDate = (event: HillclimbEvent) =>
+    seasonDate(event, latestYear) ?? "9999";
 
   const maleCategories = categories
     .filter((c) => c.includes("Men"))
@@ -56,13 +62,24 @@ export default async function Home() {
           <div className={styles.line}>
             <h2>Race calendar</h2>
             <span className={styles.label}>
-              {latestYear} / {data.allEvents.length} races
+              <em>{latestYear}</em> {data.allEvents.length} races
             </span>
           </div>
           {data.allEvents
-            .sort((a, b) => (a.date || "").localeCompare(b.date || ""))
+            .sort((a, b) =>
+              sortDate(a).localeCompare(sortDate(b)) || a.title.localeCompare(b.title)
+            )
             .map((event) => (
-              <HillclimbLink key={event.slug} event={event} />
+              <HillclimbLink
+                key={event.slug}
+                event={event}
+                status={getRaceStatus(
+                  event,
+                  latestYear,
+                  today,
+                  results.has(event.slug),
+                )}
+              />
             ))}
           <p>
             Each event is run by an independent organizer. Race formats and

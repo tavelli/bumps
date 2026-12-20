@@ -5,22 +5,25 @@ import Markdown from "marked-react";
 import {HillclimbEvent} from "../lib/bumps/model";
 import {formatClimbCategory} from "../lib/bumps/utils";
 import s from "./Editorial.module.css";
+import {latestYear} from "../lib/bumps/const";
+import {seasonDate, type RaceStatus} from "../lib/bumps/raceStatus";
+import {RaceStatusLabel} from "./RaceStatusLabel";
 
 export function HillclimbPage({
   event,
   children,
-  today,
+  status,
+  hasHistory,
   hasLegends,
 }: {
   event: HillclimbEvent;
   children: React.ReactNode;
-  today: string;
+  status: RaceStatus | null;
+  hasHistory: boolean;
   hasLegends: boolean;
 }) {
-  const {activeEvent, date, note, location, registration, title} = event;
-  const pending = !date || note === "Date TBD";
-  const register =
-    activeEvent && registration && !note && !pending && today && date >= today;
+  const {activeEvent, note, location, registration, title} = event;
+  const date = seasonDate(event, latestYear);
   const [first, ...rest] = title.split(" ");
   return (
     <>
@@ -51,25 +54,33 @@ export function HillclimbPage({
         <div className={s.meta}>
           {activeEvent && (
             <>
-              {pending ? "Date TBD" : format(parseISO(date), "PP")}{" "}
+              {date ? format(parseISO(date), "PP") : "Date TBD"}{" "}
               <b>/</b>{" "}
             </>
           )}
           {location || event.state}
+          {status !== "Date TBD" && <RaceStatusLabel status={status} />}
         </div>
         {activeEvent && event.heroTeaser && (
           <p className={s.eventTeaser}>{event.heroTeaser}</p>
         )}
-        {activeEvent && note && !pending && <p className="mb-4">{note}</p>}
+        {activeEvent && note && note !== "Date TBD" && <p className="mb-4">{note}</p>}
         <div className={s.actions}>
-          {register && (
+          {status === "Registration open" && registration && (
             <a className={s.cta} href={registration}>
               Register
             </a>
           )}
-          <a className={register ? undefined : s.cta} href="#results">
-            Race results
-          </a>
+          {status === "Completed" && <span>Results pending</span>}
+          {status === "Results available" ? (
+            <Link className={s.cta} href={`?year=${latestYear}#results`}>
+              View results
+            </Link>
+          ) : hasHistory ? (
+            <a className={activeEvent ? undefined : s.cta} href="#results">
+              {activeEvent ? "Past results" : "Race results"}
+            </a>
+          ) : null}
           {hasLegends && <a href="#legends">Hill legends</a>}
         </div>
       </header>

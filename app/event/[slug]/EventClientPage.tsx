@@ -11,6 +11,8 @@ import {
 } from "@/app/lib/bumps/model";
 import EventResults from "./EventResults";
 import s from "@/app/components/Editorial.module.css";
+import type {RaceStatus} from "@/app/lib/bumps/raceStatus";
+import {latestYear} from "@/app/lib/bumps/const";
 
 interface HistoryData {
   races: RaceData[];
@@ -27,19 +29,19 @@ const stats = [
 export default function EventClientPage({
   slug,
   initialDatoData,
+  status,
+  hasResults,
   children,
 }: {
   slug: string;
   initialDatoData: HillclimbEvent;
+  status: RaceStatus | null;
+  hasResults: boolean;
   children: React.ReactNode;
 }) {
   const [history, setHistory] = useState<HistoryData>();
   const [failed, setFailed] = useState(false);
-  const [today, setToday] = useState("");
   useEffect(() => {
-    setToday(
-      new Date().toLocaleDateString("sv-SE", {timeZone: "America/New_York"}),
-    );
     const controller = new AbortController();
     fetch(`/api/event/${slug}`, {signal: controller.signal})
       .then((res) => {
@@ -52,6 +54,9 @@ export default function EventClientPage({
       });
     return () => controller.abort();
   }, [slug]);
+  const races = history?.races.filter(
+    (race) => hasResults || String(race.race_year) !== latestYear,
+  );
   const records = history?.records;
   const legends = history?.legends;
   const hasLegends = stats.some(([key]) => legends?.[key]?.length);
@@ -59,7 +64,8 @@ export default function EventClientPage({
     <>
       <HillclimbPage
         event={initialDatoData}
-        today={today}
+        status={status}
+        hasHistory={Boolean(races?.length)}
         hasLegends={hasLegends}
       >
         {children}
@@ -67,9 +73,9 @@ export default function EventClientPage({
       <main>
         <section id="results" className={s.results}>
           <div>
-            {history?.races.length ? (
+            {races?.length ? (
               <Suspense fallback={<h2>Results</h2>}>
-                <EventResults races={history.races} />
+                <EventResults races={races} />
               </Suspense>
             ) : (
               <>
@@ -82,11 +88,6 @@ export default function EventClientPage({
                       : "Loading results…"}
                 </p>
               </>
-            )}
-            {initialDatoData.results && (
-              <a className="underline" href={initialDatoData.results}>
-                Organizer results
-              </a>
             )}
           </div>
           {(records?.male || records?.female) && (

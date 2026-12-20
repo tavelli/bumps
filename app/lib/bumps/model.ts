@@ -6,10 +6,11 @@ export interface HillclimbEvent {
 
   blurb: string;
   heroTeaser?: string;
-  date: string;
+  date: string | null;
   location: string;
-  registration: string;
-  results: string;
+  registration: string | null;
+  registrationOpen: boolean | null;
+  raceStatusOverride: string | null;
   note: string;
   category: string;
   gradient: number;

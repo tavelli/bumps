@@ -118,16 +118,80 @@
   inset: 0;
   z-index: -1;
 }
-.photo {
-  left: 23%;
+.page:has(> .hero) {
+  --paper: #f6eed9;
+  --ink: #192d27;
+  --pine: #1b4037;
+  --red: #ce472d;
+  --yellow: #ffbf19;
+  --bands: var(--red) 0 40%, var(--yellow) 40% 80%, var(--paper) 80%;
+  --dots: radial-gradient(#102e2844 0.65px, transparent 1px) 0 0 / 3px 3px;
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
 }
-.photo img,
+.hero {
+  --nav-height: 76px;
+  background: var(--pine);
+  color: var(--paper);
+  overflow: hidden;
+}
+.hero .nav {
+  background: var(--paper);
+  color: var(--ink);
+  margin-inline: calc(-1 * var(--pad));
+  padding-inline: var(--pad);
+  height: var(--nav-height);
+  border: 0;
+}
+.hero .nav img {
+  filter: brightness(0);
+}
+.hero .leaderboardLink {
+  color: inherit;
+  text-shadow: none;
+}
+/* Tint the highlights with paper and the shadows with green ink. */
+.photo {
+  top: var(--nav-height);
+  left: 38%;
+  isolation: isolate;
+  background: var(--paper);
+}
+.photo img {
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.22);
+  mix-blend-mode: multiply;
+}
+.photo:before,
+.photo:after {
+  position: absolute;
+  content: "";
+  inset: 0;
+}
+.photo:before {
+  z-index: 1;
+  background: #102e28;
+  mix-blend-mode: screen;
+}
+.photo:after {
+  z-index: 2;
+  background:
+    linear-gradient(transparent 76%, #071d19dc),
+    var(--dots);
+}
+.hero:after {
+  content: "";
+  top: var(--nav-height);
+  background: linear-gradient(105deg,
+    var(--pine) 50%, var(--red) calc(50% + 1px) 51.4%,
+    var(--yellow) calc(51.4% + 1px) 52.8%, var(--paper) calc(52.8% + 1px) 53.5%,
+    transparent calc(53.5% + 1px));
+}
 .event > img {
   object-fit: cover;
   filter: grayscale(1) contrast(1.1);
   z-index: -1;
 }
-.hero:after,
 .event:after {
   content: "";
   background:
@@ -135,11 +199,18 @@
     linear-gradient(#0009, transparent 28%, transparent 65%, #0009);
 }
 .copy {
-  padding: 5.3vw 0 6vw;
+  padding: clamp(42px, 4.5vw, 90px) 0;
+}
+.hero h1 {
+  font-size: min(9vw, 156px);
+  transform: skewX(-6deg);
+  transform-origin: left bottom;
+  width: fit-content;
 }
 .copy p {
-  max-width: 410px;
-  font-size: 18px;
+  text-wrap: balance;
+  max-width: min(35vw, 470px);
+  font: italic clamp(21px, 1.8vw, 28px)/1.25 Georgia, serif;
   margin: 24px 0 30px;
 }
 .copy .label {
@@ -150,9 +221,9 @@
 }
 .copy .label:before {
   content: "";
-  background: var(--yellow);
-  width: 36px;
-  height: 3px;
+  background: linear-gradient(var(--bands));
+  width: 42px;
+  height: 12px;
 }
 .credit {
   position: absolute;
@@ -162,7 +233,7 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 2px 14px;
-  color: #ddd;
+  color: var(--paper);
   font-size: 12px;
   line-height: 1.5;
   text-shadow: 0 1px 4px black;
@@ -182,17 +253,24 @@
   padding: 5vw var(--pad);
 }
 .calendar .line {
-  align-items: end;
-  margin-bottom: clamp(22px, 2.5vw, 40px);
+  align-items: baseline;
+  padding-bottom: 18px;
+  border-bottom: 4px double var(--ink);
+}
+.calendar .line em {
+  font: bold italic clamp(28px, 3.4vw, 58px)/1 Georgia, serif;
+  letter-spacing: -0.06em;
+  color: #af3823;
+  margin-right: 8px;
 }
 .calendar > p {
   margin-top: 24px;
 }
 .row {
-  border-block-start: 1px solid #8887;
+  border-block-end: 1px solid #192d2760;
   padding: 22px 0;
   display: grid;
-  grid-template-columns: 10% 1fr minmax(110px, 12%) 14%;
+  grid-template-columns: 10% 1fr minmax(110px, 17%) max(112px, 14%);
   gap: 2vw;
   align-items: center;
 }
@@ -236,7 +314,8 @@
 }
 .row img {
   width: 100%;
-  max-width: 130px;
+  max-width: 175px;
+  filter: brightness(0) invert(20%) sepia(16%) saturate(1240%) hue-rotate(112deg);
 }
 .row p {
   font-size: 13px;
@@ -250,7 +329,19 @@
 .stats {
   background: var(--yellow);
 }
+.join {
+  background: var(--pine);
+  color: var(--paper);
+}
+.series:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16px;
+  background: linear-gradient(var(--bands));
+}
 .series {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4vw;
@@ -636,8 +727,9 @@
     grid-row: auto;
     grid-template-rows: auto;
   }
-  .copy p {
-    max-width: 44vw;
+  .copy .label {
+    font-size: 11px;
+    gap: 7px;
   }
   .results {
     display: block;
@@ -688,18 +780,33 @@
   .results h2 {
     font-size: 10vw;
   }
+  .hero {
+    --nav-height: 62px;
+    --photo-height: 68vw;
+  }
   .photo {
     left: 0;
+    height: var(--photo-height);
+  }
+  .photo:after {
+    background: var(--dots);
   }
   .hero:after {
-    background: linear-gradient(#0008, transparent 28%, #000d 68%, #111);
+    height: var(--photo-height);
+    background: linear-gradient(174deg,
+      transparent 78%, var(--paper) calc(78% + 1px) 79%,
+      var(--yellow) calc(79% + 1px) 81%, var(--red) calc(81% + 1px) 83%,
+      var(--pine) calc(83% + 1px));
   }
   .copy {
-    padding: 58vw 0 32px;
+    padding: calc(var(--photo-height) + 6px) 0 24px;
+  }
+  .hero h1 {
+    font-size: 16vw;
   }
   .copy p {
-    font-size: 15px;
-    max-width: 330px;
+    font-size: clamp(19px, 4vw, 24px);
+    max-width: 450px;
     margin: 18px 0;
   }
   .copy .label {
@@ -707,7 +814,9 @@
     letter-spacing: 0;
     gap: 6px;
     margin-bottom: 14px;
-    text-shadow: 0 1px 3px black;
+  }
+  .copy .label:before {
+    display: none;
   }
   .credit {
     position: static;
@@ -725,6 +834,14 @@
     flex-direction: row;
     align-items: center;
     gap: 8px;
+  }
+  .calendar .line em {
+    display: block;
+    margin: 0 0 4px;
+  }
+  .calendar .line > span {
+    text-align: right;
+    font-size: 10px;
   }
   .calendar h2 {
     font-size: 8.6vw;
@@ -834,4 +951,45 @@
   .details :is(th, td) {
     vertical-align: top;
   }
+}
+
+.raceStatus {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-top: 8px;
+  color: #50544f;
+}
+.raceStatus::before {
+  content: "";
+  width: 0.65em;
+  height: 0.65em;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+.raceStatus[data-state="Scheduled"] {
+  color: #235580;
+}
+.raceStatus[data-state="Registration open"] {
+  color: #00643f;
+}
+.raceStatus[data-state="Results available"] {
+  color: #653898;
+}
+.raceStatus:is([data-state="Cancelled"], [data-state="Postponed"]) {
+  color: #952e20;
+}
+.event .raceStatus {
+  color: white;
+  text-shadow: 0 1px 4px #000;
+}
+.event .raceStatus[data-state="Registration open"]::before {
+  background: #6effae;
+}
+.event .raceStatus[data-state="Results available"]::before {
+  background: #debfff;
+}
+.event .raceStatus[data-state="Scheduled"]::before {
+  background: #94d7ff;
 }
