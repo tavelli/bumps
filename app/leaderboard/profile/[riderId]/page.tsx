@@ -7,7 +7,7 @@ import RiderProfile from "./RiderProfile";
 type Props = {params: Promise<{riderId: string}>};
 
 const riderName = cache(async (id: string): Promise<string> => {
-  if (!/^[1-9]\d*$/.test(id) || Number(id) > 2147483647) notFound();
+  if (!/^-?[1-9]\d*$/.test(id) || Number(id) < -2147483648 || Number(id) > 2147483647) notFound();
   const supabase = await createClient();
   const {data, error} = await supabase
     .from("rider_race_history")

@@ -1,4 +1,4 @@
-export type Division = "M" | "W";
+export type Division = "M" | "W" | "NB";
 
 export interface TimingEntry {
   row_number: number;

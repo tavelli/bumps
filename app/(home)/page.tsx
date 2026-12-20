@@ -8,6 +8,7 @@ import {categories, latestYear} from "../lib/bumps/const";
 import Link from "next/link";
 import {ACTIVE_EVENTS_QUERY, getRacesCountForYear} from "../lib/bumps/utils";
 import {pageMetadata} from "../lib/seo";
+import {seasonInfo} from "../lib/bumps/seasons";
 import {seasonResults} from "../lib/bumps/seasonResults";
 import {easternDate, getRaceStatus, seasonDate} from "../lib/bumps/raceStatus";
 
@@ -23,9 +24,7 @@ interface HomepageQuery {
   allEvents: HillclimbEvent[];
 }
 
-const scoringLimit = getRacesCountForYear(Number(latestYear));
 const raceCountWords: Record<number, string> = {3: "three", 4: "four", 5: "five"};
-const numberOfRaces = raceCountWords[scoringLimit] ?? scoringLimit;
 
 const pastChampions = [
   [2026, [297494, "Bennett Rose"], [280019, "Kristen Kulchinsky"]],
@@ -50,23 +49,21 @@ async function getHomeData(): Promise<HomepageQuery> {
 }
 
 export default async function Home() {
-  const [data, results] = await Promise.all([getHomeData(), seasonResults()]);
+  const [data, results, settings] = await Promise.all([
+    getHomeData(), seasonResults(), seasonInfo(latestYear),
+  ]);
+  const scoringLimit = settings.best ?? getRacesCountForYear(Number(latestYear));
+  const numberOfRaces = raceCountWords[scoringLimit] ?? scoringLimit;
   const today = easternDate();
   const sortDate = (event: HillclimbEvent) =>
     seasonDate(event, latestYear) ?? "9999";
 
-  const maleCategories = categories
-    .filter((c) => c.includes("Men"))
-    .map((c) => ({
-      label: c.replace(" Men", ""),
-      value: c,
-    }));
-  const femaleCategories = categories
-    .filter((c) => c.includes("Women"))
-    .map((c) => ({
-      label: c.replace(" Women", ""),
-      value: c,
-    }));
+  const divisions = ["Men", "Women"];
+  if (settings.nonbinary.length) divisions.push("Nonbinary");
+  const groups = divisions.map((division) =>
+    (division === "Nonbinary" ? settings.nonbinary : categories.filter((c) => c.endsWith(division)))
+      .map((value) => ({label: value.replace(` ${division}`, ""), value})),
+  );
 
   return (
     <Editorial>
@@ -187,10 +184,10 @@ export default async function Home() {
                 <h3>Categories</h3>
 
                 <div className={styles.categories}>
-                  {[maleCategories, femaleCategories].map((group, index) => (
+                  {groups.map((group, index) => (
                     <div key={index}>
                       <h4 className={styles.label}>
-                        {index ? "Women" : "Men"}
+                        {divisions[index]}
                       </h4>
                       <ul>
                         {group.map((cat) => (

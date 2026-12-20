@@ -22,7 +22,8 @@ function readRiders(): Rider[] {
   return list.filter(
     (r) =>
       Number.isInteger(r?.id) &&
-      r.id > 0 &&
+      r.id !== 0 &&
+      r.id >= -2147483648 &&
       r.id <= 2147483647 &&
       typeof r.name === "string",
   );

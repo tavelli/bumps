@@ -66,12 +66,17 @@ BEGIN
   PERFORM public.bumps_edit_result(-200001,race->>'revision','update',added_id,-200005,1200000);
   prior := public.bumps_editor('riders',-200005);
   PERFORM public.bumps_edit_rider(-200005,prior->>'revision','Renamed','W','1980-09-09',NULL);
+  IF NOT EXISTS (SELECT FROM public.categorized_results WHERE rider_id=-200005 AND gender='M') THEN
+    RAISE EXCEPTION 'Changing profile default rewrote an existing season';
+  END IF;
+  PERFORM public.bumps_set_division(-200005,public.bumps_editor('riders',-200005)->>'revision',2026,'W');
   IF NOT EXISTS (SELECT FROM public.bumps_find_riders('Test E') WHERE id=-200005 AND birth_year=1980)
     OR NOT EXISTS (SELECT FROM public.categorized_results WHERE rider_id=-200005 AND category_label='40-49 Women')
     OR NOT EXISTS (SELECT FROM public.categorized_results WHERE rider_id=-200003 AND season_points=1)
     OR NOT EXISTS (SELECT FROM public.categorized_results WHERE rider_id=-200002 AND season_points=100)
     THEN RAISE EXCEPTION 'Profile, alias, category or rescoring failed'; END IF;
   PERFORM public.bumps_edit_rider(-200004,public.bumps_editor('riders',-200004)->>'revision','Test D','W',NULL,NULL);
+  PERFORM public.bumps_set_division(-200004,public.bumps_editor('riders',-200004)->>'revision',2026,'W');
   PERFORM public.bumps_merge_riders(-200004,public.bumps_editor('riders',-200004)->>'revision',
     -200005,public.bumps_editor('riders',-200005)->>'revision');
   IF public.bumps_editor('riders',-200005) IS NOT NULL OR

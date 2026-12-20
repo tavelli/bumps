@@ -90,7 +90,7 @@ export default function EventClientPage({
               </>
             )}
           </div>
-          {(records?.male || records?.female) && (
+          {(records?.male || records?.female || records?.nonbinary) && (
             <EventCourseRecords records={records} />
           )}
         </section>

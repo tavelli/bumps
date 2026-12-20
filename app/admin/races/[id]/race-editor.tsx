@@ -36,7 +36,8 @@ function ResultForm({race, result, close}: {
       {label && <div className="flex flex-wrap items-center gap-3">
         <span>{label}</span><button className={link} onClick={() => setPicking(!picking)}>{picking ? "Keep selection" : "Change rider"}</button>
       </div>}
-      {picking && <RiderPicker exclude={rider ?? undefined} select={r => {setSelected(r); setPicking(false); setError("");}} />}
+      {picking && <Link href="/admin/riders" target="_blank" className={link}>Add a missing rider in a new tab</Link>}
+      {picking && <RiderPicker season={race.year} exclude={rider ?? undefined} select={r => {setSelected(r); setPicking(false); setError("");}} />}
       <form onSubmit={event => {event.preventDefault(); submit(false);}}>
         <label className="block max-w-xs">Finish time<input className={inputClass} required placeholder="M:SS or H:MM:SS"
           value={time} onChange={event => setTime(event.target.value)} /></label>

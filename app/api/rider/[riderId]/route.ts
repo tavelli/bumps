@@ -23,6 +23,7 @@ export async function GET(request: NextRequest, context: any) {
           race_time,
           race_id, 
           points,
+          counted,
           overall_rank,
           overall_total,
           category_total, 

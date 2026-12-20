@@ -1,14 +1,14 @@
 "use server";
 
 import {revalidatePath} from "next/cache";
-import {notFound} from "next/navigation";
+import {notFound, redirect} from "next/navigation";
 import {isoDate, parseTime} from "@/app/lib/bumps/race-import";
 import {requireAdmin} from "./session";
 import type {RiderOption, Rider, RaceDetail} from "./editor";
 
-export async function findRiders(term: string): Promise<RiderOption[] | null> {
+export async function findRiders(term: string, season?: number): Promise<RiderOption[] | null> {
   const client = await requireAdmin();
-  const {data, error} = await client.rpc("bumps_find_riders", {term: term.trim().slice(0, 200)});
+  const {data, error} = await client.rpc(season ? "bumps_find_season_riders" : "bumps_find_riders", {season, term: term.trim().slice(0, 200)});
   return error ? null : data;
 }
 
@@ -56,4 +56,30 @@ export async function saveResult(target: number, revision: string, operation: "a
     target, revision, operation, result_id: resultId, rider, time_ms: milliseconds,
   });
   return finish(error);
+}
+
+export async function saveSeason(year: number, revision: number | null, form: FormData) {
+  const client = await requireAdmin();
+  const {error} = await client.rpc("bumps_save_season", {
+    season: year, expected: revision, race_limit: Number(form.get("best")), allow_nb: form.has("nb"),
+    events: form.has("all") ? null : form.getAll("event").map(Number),
+  });
+  return finish(error);
+}
+
+export async function changeDivision(target: number, revision: string, season: number, chosen: string) {
+  const client = await requireAdmin();
+  const {error} = await client.rpc("bumps_set_division", {target, revision, season, chosen});
+  return finish(error);
+}
+
+export async function createRider(form: FormData) {
+  const client = await requireAdmin();
+  const {error, data} = await client.rpc("bumps_create_rider", {
+    rider_name: String(form.get("name") ?? "").trim(), division: form.get("division"),
+    dob: form.get("dob") || null, yob: Number(form.get("year")) || null,
+  });
+  const issue = finish(error);
+  if (issue) return issue;
+  redirect(`/admin/riders/${data}`);
 }

@@ -1,3 +1,4 @@
+import {NewRider} from "./create";
 import Link from "next/link";
 import {findRiders} from "../corrections";
 import {link, panel, secondary, riderLabel} from "../editor";
@@ -12,6 +13,7 @@ export default async function RidersPage({searchParams}: {searchParams: Promise<
     <>
       <header className="mb-6 flex justify-between"><h1 className="text-3xl font-bold">Riders</h1><SignOutButton /></header>
       <AdminNav active="riders" />
+      <NewRider />
       <section className={panel}>
         <form className="mb-5 flex gap-3" action="/admin/riders">
           <input type="search" className="min-w-0 flex-1 rounded border border-white/25 bg-[#211c1c] px-3 py-2"

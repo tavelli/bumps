@@ -33,20 +33,12 @@ export interface PodiumRider {
   category_display: string;
 }
 
-export interface CourseRecords {
-  male: {
-    rider_name: string;
-    rider_id: string;
-    race_time: string;
-    year: string;
-  };
-  female: {
-    rider_name: string;
-    rider_id: string;
-    race_time: string;
-    year: string;
-  };
-}
+export type CourseRecords = Record<"male" | "female" | "nonbinary", {
+  rider_name: string;
+  rider_id: string;
+  race_time: string;
+  year: string;
+} | null>;
 
 export interface RaceData {
   race_id: string;
@@ -75,6 +67,7 @@ export interface ProfileCourseRecord {
 }
 
 export interface RiderResult {
+  counted: boolean;
   rider_name: string;
   birth_year: number;
   event_name: string;

@@ -22,14 +22,25 @@ export default async function ReviewPage({params, searchParams}: {
 
   let review;
   if (draft.race_id === null) {
-    const candidates = await client.rpc("bumps_admin_riders");
-    if (candidates.error) {
+    const season = Number(draft.race_date.slice(0,4));
+    const settings = await client.from("bumps_seasons").select("nonbinary").eq("year",season).maybeSingle();
+    const allowNB = season >= 2026 && (settings.data?.nonbinary ?? true);
+    const riders: MatchRider[] = [];
+    let failed = Boolean(settings.error);
+    // Page through the full directory even when PostgREST caps response sizes.
+    while (!failed) {
+      const offset = riders.length;
+      const page = await client.rpc("bumps_season_riders", {season}).order("id").range(offset,offset+499);
+      if (page.error) {failed = true; break;}
+      riders.push(...page.data);
+      if (page.data.length < 500) break;
+    }
+    if (failed) {
       review = <FormError error="Rider records could not be loaded. Reload to try again." />;
     } else {
       const entries = draft.entries as TimingEntry[];
-      const riders = candidates.data as MatchRider[];
       const matches = matchRiders(entries, riders);
-      review = <ReviewForm uploadId={id} rows={entries.map((entry, index) => ({
+      review = <ReviewForm allowNB={allowNB} uploadId={id} rows={entries.map((entry, index) => ({
         row: entry.row_number,
         name: entry.name,
         birth: entry.birth_date ?? "",

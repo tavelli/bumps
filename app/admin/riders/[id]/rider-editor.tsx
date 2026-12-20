@@ -1,5 +1,6 @@
 "use client";
 
+import {SeasonDivisions} from "./divisions";
 import Link from "next/link";
 import {useState, useTransition} from "react";
 import {formatTime} from "@/app/lib/bumps/race-import";
@@ -17,8 +18,6 @@ function ProfileForm({rider, saved}: {rider: Rider; saved: (message: string) => 
     <form className={panel} onSubmit={event => {
       event.preventDefault();
       const form = new FormData(event.currentTarget);
-      if (division !== rider.gender && rider.results.length &&
-        !confirm(`Change division and recalculate points for both divisions in ${rider.results.length} races?`)) return;
       saved("");
       start(async () => {
         const issue = await saveRider(rider.id, rider.revision, form);
@@ -29,11 +28,11 @@ function ProfileForm({rider, saved}: {rider: Rider; saved: (message: string) => 
       <fieldset disabled={pending} className="grid gap-4 sm:grid-cols-2">
         <label className="sm:col-span-2">Rider name<input name="name" className={inputClass} required maxLength={200} defaultValue={rider.name} /></label>
         <label>Date of birth<input type="date" className={inputClass} name="dob" value={dob} onChange={e => setDob(e.target.value)} /></label>
-        <label>BUMPS division<select name="division" required className={inputClass} value={division} onChange={e => setDivision(e.target.value)}>
-          <option value="" disabled>Choose division</option><option value="M">Men</option><option value="W">Women</option>
+        <label>Default division<select name="division" required className={inputClass} value={division} onChange={e => setDivision(e.target.value)}>
+          <option value="" disabled>Choose division</option><option value="M">Men</option><option value="W">Women</option><option value="NB">Nonbinary</option>
         </select></label>
         {!dob && <label>Birth year if known<input type="number" className={inputClass} name="year" defaultValue={rider.birth_year ?? ""} /></label>}
-        <p className="text-sm text-white/70 sm:col-span-2">Age groups use the birth year and race season. Previous names stay searchable.</p>
+        <p className="text-sm text-white/70 sm:col-span-2">Changing the default leaves assigned seasons unchanged. Previous names stay searchable.</p>
         {rider.aliases.length > 0 && <p className="sm:col-span-2">Aliases · {rider.aliases.join(", ")}</p>}
         <div className="sm:col-span-2"><FormError error={error} /></div>
         <button className={`${primaryClass} justify-self-start`}>{pending ? "Saving…" : "Save rider"}</button>
@@ -82,7 +81,7 @@ function MergeForm({rider, saved}: {rider: Rider; saved: (message: string) => vo
   );
 }
 
-export function RiderEditor({rider}: {rider: Rider}) {
+export function RiderEditor({rider, disabledYears}: {rider: Rider; disabledYears: number[]}) {
   const [message, saved] = useState("");
   return (
     <>
@@ -91,6 +90,7 @@ export function RiderEditor({rider}: {rider: Rider}) {
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="grid gap-5">
           <ProfileForm key={rider.revision} rider={rider} saved={saved} />
+          <SeasonDivisions key={`seasons-${rider.revision}`} rider={rider} saved={saved} disabledYears={disabledYears} />
           <MergeForm key={`merge-${rider.revision}`} rider={rider} saved={saved} />
         </div>
         <section className={panel}>

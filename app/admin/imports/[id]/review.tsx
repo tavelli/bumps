@@ -22,14 +22,15 @@ export interface RiderOption {
 }
 
 function divisionLabel(division: Division | undefined) {
-  return division ? division === "M" ? "Men" : "Women" : "—";
+  return division ? division === "NB" ? "Nonbinary" : division === "M" ? "Men" : "Women" : "—";
 }
 
 function riderLabel(rider: RiderOption) {
   return `${rider.name}${rider.birthYear ? ` (${rider.birthYear})` : ""} · ${divisionLabel(rider.division)} · #${rider.id}`;
 }
 
-function RiderPicker({row, value, choose, riders, byId}: {
+function RiderPicker({row, value, choose, riders, byId, allowNB}: {
+  allowNB: boolean;
   row: ReviewRow;
   value: string;
   choose: (value: string) => void;
@@ -54,6 +55,7 @@ function RiderPicker({row, value, choose, riders, byId}: {
         })}
         <option value="new:M">New rider · Men</option>
         <option value="new:W">New rider · Women</option>
+        {allowNB && <option value="new:NB">New rider · Nonbinary</option>}
       </select>
       <button type="button" onClick={() => setSearchOpen(!searchOpen)} aria-expanded={searchOpen}
         className="mt-1 text-sm text-[#ffd333] hover:underline">{searchOpen ? "Close search" : "Find another rider"}</button>
@@ -71,7 +73,7 @@ function RiderPicker({row, value, choose, riders, byId}: {
   );
 }
 
-export function ReviewForm({uploadId, rows, riders}: {uploadId: string; rows: ReviewRow[]; riders: RiderOption[]}) {
+export function ReviewForm({uploadId, rows, riders, allowNB}: {allowNB: boolean; uploadId: string; rows: ReviewRow[]; riders: RiderOption[]}) {
   const [publishState, publishAction, publishing] = useActionState(publishRace.bind(null, uploadId), {error: ""});
   const [preview, previewAction, previewing] = useActionState(previewRace.bind(null, uploadId), {error: ""});
   const [selected, setSelected] = useState<Record<number, string>>(() =>
@@ -79,6 +81,7 @@ export function ReviewForm({uploadId, rows, riders}: {uploadId: string; rows: Re
   const byId = useMemo(() => new Map(riders.map(rider => [rider.id, rider])), [riders]);
   const toReview = rows.filter(row => !selected[row.row]);
   const existingIds = rows.map(row => selected[row.row]).filter(value => value && !value.startsWith("new:"));
+  const unavailable = !allowNB && existingIds.some(id => byId.get(Number(id))?.division === "NB");
   const duplicateMatch = new Set(existingIds).size !== existingIds.length;
   const scores = new Map((preview.signature === JSON.stringify(selected) ? preview.scores ?? [] : [])
     .map(score => [score.row_number, score]));
@@ -91,7 +94,8 @@ export function ReviewForm({uploadId, rows, riders}: {uploadId: string; rows: Re
       <p aria-live="polite" className="text-sm text-white/75">
         {rows.length} finishers · {toReview.length} rider {toReview.length === 1 ? "match needs" : "matches need"} review
       </p>
-      <p className="text-sm text-white/75">Matched riders use their BUMPS division. Choose a division when creating a new rider.</p>
+      <p className="text-sm text-white/75">Matched riders use their season division or their profile default for a first race. Choose a division when creating a new rider.</p>
+      {unavailable && <FormError error="Nonbinary is unavailable this season. Set a season division on the rider profile and reload this draft." />}
       <div className="overflow-x-auto rounded-xl border border-white/15 bg-white/5">
         <table className="w-full text-sm">
           <thead className="bg-white/10"><tr>
@@ -102,7 +106,7 @@ export function ReviewForm({uploadId, rows, riders}: {uploadId: string; rows: Re
             {rows.map(row => {
               const selection = selected[row.row] ?? "";
               const score = scores.get(row.row);
-              const division = selection === "new:M" ? "M" : selection === "new:W" ? "W" : byId.get(Number(selection))?.division;
+              const division = score?.division ?? (selection.startsWith("new:") ? selection.slice(4) as Division : byId.get(Number(selection))?.division);
               return (
                 <tr key={row.row}>
                   <td className="min-w-40">
@@ -112,7 +116,7 @@ export function ReviewForm({uploadId, rows, riders}: {uploadId: string; rows: Re
                   <td>{divisionLabel(division)}</td>
                   <td className="whitespace-nowrap tabular-nums">{row.time}</td>
                   <td>{score?.place ?? "—"}</td><td className="font-bold tabular-nums">{score?.points ?? "—"}</td>
-                  <td><RiderPicker row={row} value={selection} riders={riders} byId={byId}
+                  <td><RiderPicker allowNB={allowNB} row={row} value={selection} riders={riders} byId={byId}
                     choose={value => setSelected(current => ({...current, [row.row]: value}))} /></td>
                 </tr>
               );
@@ -125,7 +129,7 @@ export function ReviewForm({uploadId, rows, riders}: {uploadId: string; rows: Re
       <div className="flex flex-wrap items-center gap-3">
         <form action={previewAction}>
           {riderFields}
-          <button className={primaryClass} disabled={pending || !!toReview.length || duplicateMatch}>
+          <button className={primaryClass} disabled={unavailable || pending || !!toReview.length || duplicateMatch}>
             {previewing ? "Calculating…" : "Preview points"}
           </button>
         </form>

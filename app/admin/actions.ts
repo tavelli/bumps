@@ -93,7 +93,7 @@ async function getReviewedUpload(uploadId: string, form: FormData) {
   const selections: Record<string, string> = {};
   for (const entry of draft.entries as TimingEntry[]) {
     const selected = String(form.get(`rider-${entry.row_number}`) ?? "");
-    if (!(selected === "new:M" || selected === "new:W" || /^-?[1-9]\d{0,9}$/.test(selected))) {
+    if (!(selected === "new:M" || selected === "new:W" || selected === "new:NB" || /^-?[1-9]\d{0,9}$/.test(selected))) {
       return {error: `Choose a BUMPS rider or assign a division to a new rider on row ${entry.row_number}.`} as const;
     }
     selections[entry.row_number] = selected;

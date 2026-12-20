@@ -5,7 +5,7 @@ import {findRiders} from "./corrections";
 import {riderLabel, secondary, type RiderOption} from "./editor";
 import {FormError, inputClass} from "./forms";
 
-export function RiderPicker({select, exclude}: {select: (r: RiderOption) => void; exclude?: number}) {
+export function RiderPicker({select, exclude, season}: {select: (r: RiderOption) => void; exclude?: number; season?: number}) {
   const [options, setOptions] = useState<RiderOption[]>([]);
   const [notice, setNotice] = useState("");
   const [pending, start] = useTransition();
@@ -15,7 +15,7 @@ export function RiderPicker({select, exclude}: {select: (r: RiderOption) => void
         event.preventDefault();
         const term = String(new FormData(event.currentTarget).get("term"));
         start(async () => {
-          const matches = (await findRiders(term))?.filter(r => r.id !== exclude);
+          const matches = (await findRiders(term, season))?.filter(r => r.id !== exclude);
           setOptions(matches ?? []);
           setNotice(!matches ? "Search failed." : matches.length ? "" : "No other riders found.");
         });

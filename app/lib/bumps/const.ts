@@ -37,6 +37,10 @@ export const categories: string[] = [
   "80+ Women",
 ];
 
+export function withNonbinary(extra: string[] = []) {
+  return [...categories.slice(0, 2), ...extra.slice(0, 1), ...categories.slice(2), ...extra.slice(1)];
+}
+
 export const latestYear = years[0];
 
 export function podiumPath(year = latestYear) {

@@ -14,7 +14,7 @@ export type Result = {
   points: number | null;
 };
 type Snapshot = {revision: string; results: Result[]};
-export type Rider = MatchRider & Snapshot;
+export type Rider = MatchRider & Snapshot & {seasons: {year:number; division:string}[]};
 export type Race = {id: number; name: string; year: number; race_date: string | null};
 export type RaceDetail = Race & Snapshot;
 export const panel = "rounded-xl border border-white/15 bg-white/5 p-5";

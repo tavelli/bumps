@@ -58,7 +58,7 @@ INSERT INTO public.bumps_admins (user_id) VALUES ('<development-auth-user-id>');
 
 The importer accepts a timing CSV with `Rider Name`, `Finish Time`, and optional
 `DOB` (or `Date of Birth`). It ignores division, gender, age, and place columns.
-Matched riders use their recorded BUMPS division. Select a BUMPS division when
+Matched riders use their BUMPS division for that season. Select a BUMPS division when
 adding a new rider. Preview the points after resolving rider matches. Age groups
 use the rider's birth year and race season. Publishing is atomic and a second
 draft for the same event and date cannot overwrite results.
@@ -75,7 +75,7 @@ privileged user on seeded development data. It rolls back its test records.
 
 - Under **Riders**, search by name, alias or ID. A full DOB supplies the birth
   year. Clearing the date lets you keep or correct a year without storing a
-  complete DOB. Changing division rescores the rider’s races across seasons.
+  complete DOB. Changing the profile default leaves assigned seasons unchanged.
 - Open the profile you want to keep before choosing **Merge a duplicate**.
   Merges move history and aliases, fill missing birth details and delete the
   duplicate. Resolve conflicting birth data, divisions or overlapping results
@@ -84,3 +84,27 @@ privileged user on seeded development data. It rolls back its test records.
   reassign a result or remove a finisher. Corrections update the results table
   and refresh standings in one transaction. Original upload snapshots stay
   unchanged. If another edit changes the record, reload before retrying.
+
+### Season settings and divisions
+
+Apply `supabase/migrations/20261220000000_season_divisions.sql` after admin corrections
+in development. It rebuilds the reporting views and assigns the existing profile
+division to each rider's recorded seasons. It stops if a finisher lacks a division.
+Run all three scripts in `supabase/tests` against seeded development data.
+
+- Under **Seasons**, open a year to select the best results limit, eligible
+  events and Nonbinary availability. By default all events count. Existing
+  limits are preserved (three in 2023, four in 2024–2026, five otherwise).
+  One eligible finish is enough to appear in standings. Eligibility applies to
+  all editions of a selected event in that year. Excluded results stay in history.
+- Men and Women are always available. Nonbinary starts in 2026 and defaults
+  to enabled from then on. Empty Nonbinary standings and filters stay hidden.
+  A season with an assigned Nonbinary rider cannot disable that division.
+- A rider has one division per year. The first result uses the profile default
+  unless an admin has already set a division for the year. **Riders → Season
+  divisions** corrects every affected race that year and refreshes standings.
+  A removed result does not clear a season assignment. Merges preserve assignments
+  and reject conflicting divisions for the same year.
+- To restore a missing 2026 finish, search **Riders** first. Create a profile
+  if needed, check its season division, then use **Race results → Add finisher**.
+  Never infer a rider's division from a timing file.
