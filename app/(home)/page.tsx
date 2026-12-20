@@ -62,7 +62,7 @@ export default async function Home() {
           <div className={styles.line}>
             <h2>Race calendar</h2>
             <span className={styles.label}>
-              <em>{latestYear}</em> {data.allEvents.length} races
+              {latestYear} / {data.allEvents.length} races
             </span>
           </div>
           {data.allEvents

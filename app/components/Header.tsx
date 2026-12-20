@@ -36,7 +36,7 @@ export function Header({children}: {children: React.ReactNode}) {
           fill
           preload
           fetchPriority="high"
-          sizes="(max-width: 760px) 100vw, 62vw"
+          sizes="(max-width: 760px) 100vw, 77vw"
           style={{
             objectPosition: champ.photo === "josh" ? "50% 28%" : "68% 42%",
           }}

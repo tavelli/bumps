@@ -118,80 +118,16 @@
   inset: 0;
   z-index: -1;
 }
-.page:has(> .hero) {
-  --paper: #f6eed9;
-  --ink: #192d27;
-  --pine: #1b4037;
-  --red: #ce472d;
-  --yellow: #ffbf19;
-  --bands: var(--red) 0 40%, var(--yellow) 40% 80%, var(--paper) 80%;
-  --dots: radial-gradient(#102e2844 0.65px, transparent 1px) 0 0 / 3px 3px;
-  background: var(--paper);
-  font-variant-numeric: tabular-nums;
-}
-.hero {
-  --nav-height: 76px;
-  background: var(--pine);
-  color: var(--paper);
-  overflow: hidden;
-}
-.hero .nav {
-  background: var(--paper);
-  color: var(--ink);
-  margin-inline: calc(-1 * var(--pad));
-  padding-inline: var(--pad);
-  height: var(--nav-height);
-  border: 0;
-}
-.hero .nav img {
-  filter: brightness(0);
-}
-.hero .leaderboardLink {
-  color: inherit;
-  text-shadow: none;
-}
-/* Tint the highlights with paper and the shadows with green ink. */
 .photo {
-  top: var(--nav-height);
-  left: 38%;
-  isolation: isolate;
-  background: var(--paper);
+  left: 23%;
 }
-.photo img {
-  object-fit: cover;
-  filter: grayscale(1) contrast(1.22);
-  mix-blend-mode: multiply;
-}
-.photo:before,
-.photo:after {
-  position: absolute;
-  content: "";
-  inset: 0;
-}
-.photo:before {
-  z-index: 1;
-  background: #102e28;
-  mix-blend-mode: screen;
-}
-.photo:after {
-  z-index: 2;
-  background:
-    linear-gradient(transparent 76%, #071d19dc),
-    var(--dots);
-}
-.hero:after {
-  content: "";
-  top: var(--nav-height);
-  background: linear-gradient(105deg,
-    var(--pine) 50%, var(--red) calc(50% + 1px) 51.4%,
-    var(--yellow) calc(51.4% + 1px) 52.8%, var(--paper) calc(52.8% + 1px) 53.5%,
-    transparent calc(53.5% + 1px));
-}
+.photo img,
 .event > img {
   object-fit: cover;
   filter: grayscale(1) contrast(1.1);
   z-index: -1;
 }
+.hero:after,
 .event:after {
   content: "";
   background:
@@ -199,18 +135,11 @@
     linear-gradient(#0009, transparent 28%, transparent 65%, #0009);
 }
 .copy {
-  padding: clamp(42px, 4.5vw, 90px) 0;
-}
-.hero h1 {
-  font-size: min(9vw, 156px);
-  transform: skewX(-6deg);
-  transform-origin: left bottom;
-  width: fit-content;
+  padding: 5.3vw 0 6vw;
 }
 .copy p {
-  text-wrap: balance;
-  max-width: min(35vw, 470px);
-  font: italic clamp(21px, 1.8vw, 28px)/1.25 Georgia, serif;
+  max-width: 410px;
+  font-size: 18px;
   margin: 24px 0 30px;
 }
 .copy .label {
@@ -221,9 +150,9 @@
 }
 .copy .label:before {
   content: "";
-  background: linear-gradient(var(--bands));
-  width: 42px;
-  height: 12px;
+  background: var(--yellow);
+  width: 36px;
+  height: 3px;
 }
 .credit {
   position: absolute;
@@ -233,7 +162,7 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 2px 14px;
-  color: var(--paper);
+  color: #ddd;
   font-size: 12px;
   line-height: 1.5;
   text-shadow: 0 1px 4px black;
@@ -253,24 +182,17 @@
   padding: 5vw var(--pad);
 }
 .calendar .line {
-  align-items: baseline;
-  padding-bottom: 18px;
-  border-bottom: 4px double var(--ink);
-}
-.calendar .line em {
-  font: bold italic clamp(28px, 3.4vw, 58px)/1 Georgia, serif;
-  letter-spacing: -0.06em;
-  color: #af3823;
-  margin-right: 8px;
+  align-items: end;
+  margin-bottom: clamp(22px, 2.5vw, 40px);
 }
 .calendar > p {
   margin-top: 24px;
 }
 .row {
-  border-block-end: 1px solid #192d2760;
+  border-block-start: 1px solid #8887;
   padding: 22px 0;
   display: grid;
-  grid-template-columns: 10% 1fr minmax(110px, 17%) max(112px, 14%);
+  grid-template-columns: 10% 1fr minmax(110px, 12%) 14%;
   gap: 2vw;
   align-items: center;
 }
@@ -314,8 +236,7 @@
 }
 .row img {
   width: 100%;
-  max-width: 175px;
-  filter: brightness(0) invert(20%) sepia(16%) saturate(1240%) hue-rotate(112deg);
+  max-width: 130px;
 }
 .row p {
   font-size: 13px;
@@ -329,19 +250,7 @@
 .stats {
   background: var(--yellow);
 }
-.join {
-  background: var(--pine);
-  color: var(--paper);
-}
-.series:before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 16px;
-  background: linear-gradient(var(--bands));
-}
 .series {
-  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4vw;
@@ -727,9 +636,8 @@
     grid-row: auto;
     grid-template-rows: auto;
   }
-  .copy .label {
-    font-size: 11px;
-    gap: 7px;
+  .copy p {
+    max-width: 44vw;
   }
   .results {
     display: block;
@@ -780,33 +688,18 @@
   .results h2 {
     font-size: 10vw;
   }
-  .hero {
-    --nav-height: 62px;
-    --photo-height: 68vw;
-  }
   .photo {
     left: 0;
-    height: var(--photo-height);
-  }
-  .photo:after {
-    background: var(--dots);
   }
   .hero:after {
-    height: var(--photo-height);
-    background: linear-gradient(174deg,
-      transparent 78%, var(--paper) calc(78% + 1px) 79%,
-      var(--yellow) calc(79% + 1px) 81%, var(--red) calc(81% + 1px) 83%,
-      var(--pine) calc(83% + 1px));
+    background: linear-gradient(#0008, transparent 28%, #000d 68%, #111);
   }
   .copy {
-    padding: calc(var(--photo-height) + 6px) 0 24px;
-  }
-  .hero h1 {
-    font-size: 16vw;
+    padding: 58vw 0 32px;
   }
   .copy p {
-    font-size: clamp(19px, 4vw, 24px);
-    max-width: 450px;
+    font-size: 15px;
+    max-width: 330px;
     margin: 18px 0;
   }
   .copy .label {
@@ -814,9 +707,7 @@
     letter-spacing: 0;
     gap: 6px;
     margin-bottom: 14px;
-  }
-  .copy .label:before {
-    display: none;
+    text-shadow: 0 1px 3px black;
   }
   .credit {
     position: static;
@@ -834,14 +725,6 @@
     flex-direction: row;
     align-items: center;
     gap: 8px;
-  }
-  .calendar .line em {
-    display: block;
-    margin: 0 0 4px;
-  }
-  .calendar .line > span {
-    text-align: right;
-    font-size: 10px;
   }
   .calendar h2 {
     font-size: 8.6vw;
