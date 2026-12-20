@@ -28,26 +28,6 @@ export function SeasonSettings({
     <div className="grid items-start gap-6 md:grid-cols-[14rem_1fr]">
       <section className={panel}>
         <h2 className="mb-3 text-lg font-bold">Season year</h2>
-        <form
-          className="mb-4 flex items-end gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setYear(Number(new FormData(e.currentTarget).get("year")));
-            notify("");
-          }}
-        >
-          <input
-            type="number"
-            aria-label="Open year"
-            name="year"
-            min="1900"
-            max="9999"
-            required
-            placeholder="Year"
-            className={inputClass}
-          />
-          <button className={secondary}>Open</button>
-        </form>
         <div className="grid grid-cols-3 gap-2 md:grid-cols-2">
           {years.map((y) => (
             <button

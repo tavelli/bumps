@@ -92,7 +92,7 @@ in development. It rebuilds the reporting views and assigns the existing profile
 division to each rider's recorded seasons. It stops if a finisher lacks a division.
 Run all three SQL scripts in `supabase/tests` against seeded development data.
 
-- Under **Seasons**, open a year to select the best results limit, eligible
+- Under **Seasons**, choose a listed year to set the best results limit, eligible
   events and Nonbinary availability. By default all events count. Existing
   limits are preserved (three in 2023, four in 2024–2026, five otherwise).
   One eligible finish is enough to appear in standings. Eligibility applies to
