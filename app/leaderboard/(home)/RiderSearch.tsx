@@ -1,10 +1,11 @@
 import type {RiderSearchResponse} from "@/app/lib/bumps/model";
+import {SaveButton, type Saved} from "./SavedRiders";
 import Link from "next/link";
 import {useResults} from "../useResults";
 import {useEffect, useState} from "react";
 import s from "./RiderSearch.module.css";
 
-function Matches({term}: {term: string}) {
+function Matches({term, saved}: {term: string; saved: Saved}) {
   const {data, error} = useResults<RiderSearchResponse>(
     `/api/rider/search?q=${encodeURIComponent(term)}`,
   );
@@ -19,17 +20,26 @@ function Matches({term}: {term: string}) {
       <span role="status" className="sr-only">
         Showing {data.results.length} matching riders
       </span>
-      {data.results.map(({id, name}) => (
-        <Link key={id} href={`/leaderboard/profile/${id}`} prefetch={false}>
-          <strong>{name}</strong>
-        </Link>
+      {data.results.map((rider) => (
+        <div key={rider.id} className={s.match}>
+          <Link href={`/leaderboard/profile/${rider.id}`} prefetch={false}>
+            <strong>{rider.name}</strong>
+          </Link>
+          <SaveButton rider={rider} saved={saved} showLabel />
+        </div>
       ))}
       {data.hasMore && <p>Type more of the name to narrow the results.</p>}
     </>
   );
 }
 
-export function RiderSearch() {
+export function RiderSearch({
+  saved,
+  inputRef,
+}: {
+  saved: Saved;
+  inputRef: React.RefObject<HTMLInputElement | null>;
+}) {
   const [query, setQuery] = useState("");
   const term = query.trim().replace(/\s+/g, " ");
   const [debounced, setDebounced] = useState("");
@@ -41,7 +51,15 @@ export function RiderSearch() {
   return (
     <section className={s.search} role="search" aria-label="Riders">
       <div className={s.bar}>
-        <div className={s.field}>
+        <div
+          className={s.field}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              setQuery("");
+              inputRef.current?.focus();
+            }
+          }}
+        >
           <label>
             <svg
               aria-hidden
@@ -56,15 +74,13 @@ export function RiderSearch() {
               <path d="m15 15 6 6" />
             </svg>
             <input
+              ref={inputRef}
               type="search"
               maxLength={80}
               placeholder="Search riders by name"
               aria-label="Search riders by name"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") setQuery("");
-              }}
             />
           </label>
           {term && (
@@ -74,7 +90,7 @@ export function RiderSearch() {
               ) : term.length < 2 ? (
                 <p>Enter at least two characters.</p>
               ) : term === debounced ? (
-                <Matches term={term} />
+                <Matches term={term} saved={saved} />
               ) : (
                 <p>Searching…</p>
               )}

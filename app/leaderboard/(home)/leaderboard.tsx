@@ -1,4 +1,6 @@
 "use client";
+import {useRef} from "react";
+import {SavedRiders, useSavedRiders} from "./SavedRiders";
 import Link from "next/link";
 import Image from "next/image";
 import cover from "@/public/headers/cogburn.webp";
@@ -10,6 +12,8 @@ import {RiderSearch} from "./RiderSearch";
 import s from "../Leaderboard.module.css";
 
 export function LeaderboardContent({season}: {season: string}) {
+  const saved = useSavedRiders();
+  const search = useRef<HTMLInputElement>(null);
   const {data, error} = useResults<{results: PodiumRider[]}>(
     `/api/podium/${season}`,
   );
@@ -54,8 +58,16 @@ export function LeaderboardContent({season}: {season: string}) {
           <a href="#groups">Age groups</a>
         </div>
       </header>
-      <RiderSearch />
+      <RiderSearch saved={saved} inputRef={search} />
       <SeasonGridSelector currentYear={season} />
+      <SavedRiders
+        saved={saved}
+        season={season}
+        add={() => {
+          search.current?.focus();
+          search.current?.select();
+        }}
+      />
       <main className={s.content}>
         {error ? (
           <p role="alert">{error}</p>

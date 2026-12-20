@@ -53,11 +53,21 @@
   overflow-y: auto;
 }
 
+.match {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #11121030;
+  padding-right: 6px;
+}
+.results a {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .results a,
 .results p {
   display: block;
   padding: 14px 18px;
-  border-top: 1px solid #11121030;
 }
 
 .results a:is(:hover, :focus-visible) {
