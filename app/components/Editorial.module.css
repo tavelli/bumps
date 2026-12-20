@@ -245,6 +245,7 @@
 .courseStats {
   display: grid;
   gap: 4px;
+  text-transform: none;
   text-align: right;
   white-space: nowrap;
 }

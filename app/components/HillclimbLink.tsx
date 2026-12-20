@@ -39,7 +39,7 @@ export function HillclimbLink({event, status}: {
       </div>
       <div className={`${s.label} ${s.courseStats}`}>
         {event.distance != null && <span>{event.distance} mi</span>}
-        {event.gradient != null && <span>{event.gradient}% avg</span>}
+        {event.gradient != null && <span>{event.gradient}%</span>}
       </div>
     </Link>
   );
