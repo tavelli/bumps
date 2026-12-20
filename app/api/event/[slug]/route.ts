@@ -14,7 +14,8 @@ export async function GET(request: NextRequest, context: any) {
       .from("event_race_details")
       .select("race_id, race_date, race_year, event_name, event_id")
       .eq("event_slug", slug)
-      .order("race_date", {ascending: false});
+      .order("race_year", {ascending: false})
+      .order("race_date", {ascending: false, nullsFirst: false});
 
     const record = (division: string) => supabase
       .from("rider_race_history")

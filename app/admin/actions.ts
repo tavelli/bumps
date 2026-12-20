@@ -3,6 +3,7 @@
 import {revalidatePath} from "next/cache";
 import {redirect} from "next/navigation";
 import {createClient} from "@/app/lib/supbase/server";
+import {request} from "@/app/lib/datocms";
 import {isoDate, parseTimingCsv, timingEntryKey, type Division, type TimingEntry} from "@/app/lib/bumps/race-import";
 import {requireAdmin, requireAdminEnvironment} from "./session";
 
@@ -36,15 +37,32 @@ export async function signOut() {
   redirect("/admin");
 }
 
+async function calendarDate(slug: string | null, year: number) {
+  if (!slug) return null;
+  try {
+    const data = await request({
+      query: `query UploadDate($slug: String) {
+        event(filter: {slug: {eq: $slug}}) { date note }
+      }`,
+      variables: {slug}, publishedOnly: true,
+    });
+    const date = data?.event?.date;
+    return data?.event?.note !== "Date TBD" && date?.startsWith(`${year}-`) ? isoDate(date) : null;
+  } catch {
+    // A missing calendar date must not prevent historical imports.
+    return null;
+  }
+}
+
 export async function uploadRace(_state: ActionState, form: FormData): Promise<ActionState> {
   const client = await requireAdmin();
   const file = form.get("timing_file");
   const second = form.get("second_file");
   const eventId = Number(form.get("event_id"));
-  const raceDate = isoDate(String(form.get("race_date") ?? ""));
+  const year = Number(form.get("race_year"));
   const timeColumn = String(form.get("time_column") ?? "").trim();
-  if (!raceDate || !Number.isSafeInteger(eventId) || eventId <= 0) {
-    return {error: "Choose an event and enter its race date."};
+  if (!Number.isInteger(year) || year < 1900 || year > 9999 || !Number.isSafeInteger(eventId) || eventId <= 0) {
+    return {error: "Choose an event and race year."};
   }
   if (!isTimingFile(file)) {
     return {error: "Choose a CSV file up to 500 KB."};
@@ -53,7 +71,6 @@ export async function uploadRace(_state: ActionState, form: FormData): Promise<A
   let parsed: ReturnType<typeof parseTimingCsv>;
   let sourceName = file.name;
   try {
-    const year = Number(raceDate.slice(0, 4));
     parsed = parseTimingCsv(await file.text(), year, timeColumn);
     if (second instanceof File && second.size) {
       if (!isTimingFile(second)) return {error: "Choose a second CSV file up to 500 KB."};
@@ -72,8 +89,12 @@ export async function uploadRace(_state: ActionState, form: FormData): Promise<A
     return {error: error instanceof Error ? error.message : "The timing file could not be read."};
   }
 
+  const events = await client.rpc("bumps_admin_events");
+  const event = events.data?.find((item: {id: number}) => item.id === eventId);
+  if (!event) return {error: "The selected event could not be loaded."};
+  const raceDate = await calendarDate(event.slug, year);
   const {data, error} = await client.from("bumps_race_uploads")
-    .insert({event_id: eventId, race_date: raceDate, source_name: sourceName.slice(0, 255), entries: parsed.entries})
+    .insert({event_id: eventId, race_year: year, race_date: raceDate, source_name: sourceName.slice(0, 255), entries: parsed.entries})
     .select("id").single();
   if (error) return {error: "The draft could not be saved. Verify the event and try again."};
   redirect(`/admin/imports/${data.id}${parsed.skipped ? `?skipped=${parsed.skipped}` : ""}`);

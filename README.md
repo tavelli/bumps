@@ -57,7 +57,11 @@ INSERT INTO public.bumps_admins (user_id) VALUES ('<development-auth-user-id>');
 ```
 
 The importer accepts a timing CSV with `Rider Name`, `Finish Time`, and optional
-`DOB` (or `Date of Birth`). It ignores division, gender, age, and place columns.
+`DOB` (or `Date of Birth`). It accepts `Result` as a finish-time header and ignores division,
+age and place. A recognized `Gender` value suggests a new rider division. It never
+affects matching or scoring directly. Bulk acceptance skips possible matches
+and unavailable divisions. Existing riders retain their BUMPS division and a
+warning appears for conflicting hints. Publishing removes the draft hints.
 Matched riders use their BUMPS division for that season. Select a BUMPS division when
 adding a new rider. Preview the points after resolving rider matches. Age groups
 use the rider's birth year and race season. Publishing is atomic and a second
@@ -90,7 +94,7 @@ privileged user on seeded development data. It rolls back its test records.
 Apply `supabase/migrations/20261220000000_season_divisions.sql` after admin corrections
 in development. It rebuilds the reporting views and assigns the existing profile
 division to each rider's recorded seasons. It stops if a finisher lacks a division.
-Run all three SQL scripts in `supabase/tests` against seeded development data.
+Run the SQL scripts in `supabase/tests` against seeded development data.
 
 - Under **Seasons**, choose a listed year to set the best results limit, eligible
   events and Nonbinary availability. By default all events count. Existing
@@ -107,7 +111,16 @@ Run all three SQL scripts in `supabase/tests` against seeded development data.
   and reject conflicting divisions for the same year.
 - To restore a missing 2026 finish, search **Riders** first. Create a profile
   if needed, check its season division, then use **Race results → Add finisher**.
-  Never infer a rider's division from a timing file.
+  Review any file suggestions before publishing.
+
+### Upload year
+
+Apply `supabase/migrations/20261221000000_upload_year.sql` after season divisions.
+The event and year determine the upload season. The year defaults to the current
+Eastern calendar year. Only a published DatoCMS date in that year is copied.
+If unavailable, the date stays null. An undated race blocks another publication
+for that event and year. Existing dated uploads retain their original dates.
+Run `supabase/tests/upload_year.sql` on development and `node --test tests/*.test.mjs` locally.
 
 ### Required historical standings check
 

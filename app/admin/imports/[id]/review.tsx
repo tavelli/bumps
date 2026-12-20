@@ -1,7 +1,7 @@
 "use client";
 
 import {useActionState, useMemo, useState} from "react";
-import {normalizeName, type Division} from "@/app/lib/bumps/race-import";
+import {hasGenderConflict, suggestedNewRider, normalizeName, type Division} from "@/app/lib/bumps/race-import";
 import {previewRace, publishRace} from "../../actions";
 import {FormError, inputClass, primaryClass} from "../../forms";
 
@@ -9,6 +9,7 @@ export interface ReviewRow {
   row: number;
   name: string;
   birth: string;
+  hint?: Division;
   time: string;
   suggestedIds: number[];
   automaticId: number | null;
@@ -53,9 +54,9 @@ function RiderPicker({row, value, choose, riders, byId, allowNB}: {
           const rider = byId.get(id);
           return rider ? <option key={id} value={id}>{riderLabel(rider)}</option> : null;
         })}
-        <option value="new:M">New rider · Men</option>
-        <option value="new:W">New rider · Women</option>
-        {allowNB && <option value="new:NB">New rider · Nonbinary</option>}
+        {(["M","W","NB"] as const).map(d => (d !== "NB" || allowNB) && (
+          <option key={d} value={`new:${d}`}>New rider · {divisionLabel(d)}{row.hint === d ? " (suggested)" : ""}</option>
+        ))}
       </select>
       <button type="button" onClick={() => setSearchOpen(!searchOpen)} aria-expanded={searchOpen}
         className="mt-1 text-sm text-[#ffd333] hover:underline">{searchOpen ? "Close search" : "Find another rider"}</button>
@@ -85,6 +86,11 @@ export function ReviewForm({uploadId, rows, riders, allowNB}: {allowNB: boolean;
   const duplicateMatch = new Set(existingIds).size !== existingIds.length;
   const scores = new Map((preview.signature === JSON.stringify(selected) ? preview.scores ?? [] : [])
     .map(score => [score.row_number, score]));
+  const suggestions = toReview.filter(row => suggestedNewRider(row, allowNB));
+  const conflicts = rows.filter(row => {
+    const selection = selected[row.row];
+    return hasGenderConflict(row.hint, selection, scores.get(row.row)?.division ?? byId.get(Number(selection))?.division);
+  });
   const pending = previewing || publishing;
   const riderFields = rows.map(row => <input key={row.row} type="hidden"
     name={`rider-${row.row}`} value={selected[row.row] ?? ""} />);
@@ -94,7 +100,19 @@ export function ReviewForm({uploadId, rows, riders, allowNB}: {allowNB: boolean;
       <p aria-live="polite" className="text-sm text-white/75">
         {rows.length} finishers · {toReview.length} rider {toReview.length === 1 ? "match needs" : "matches need"} review
       </p>
-      <p className="text-sm text-white/75">Matched riders use their season division or their profile default for a first race. Choose a division when creating a new rider.</p>
+      <p className="text-sm text-white/75">Existing riders keep their BUMPS division. Check suggestions from the Gender column before previewing points.</p>
+      {suggestions.length > 0 && (
+        <div className="rounded border border-white/20 p-4">
+          <p className="mb-2 text-sm">These rows have a gender suggestion and no likely BUMPS match. You can change each selection before publishing.</p>
+          <button type="button" className={primaryClass} disabled={pending} onClick={() => {
+            setSelected(current => ({...current, ...Object.fromEntries(suggestions.map(row => [row.row, suggestedNewRider(row, allowNB)]))}));
+          }}>Use {suggestions.length} new rider {suggestions.length === 1 ? "suggestion" : "suggestions"}</button>
+        </div>
+      )}
+      {conflicts.length > 0 && <p role="status" className="text-amber-300">
+        File gender differs from BUMPS on {conflicts.length} {conflicts.length === 1 ? "row" : "rows"}. Check the rider matches.{" "}
+        {conflicts.map(row => <a key={row.row} className="mr-2 underline" href={`#row-${row.row}`}>Row {row.row}</a>)}
+      </p>}
       {unavailable && <FormError error="Nonbinary is unavailable this season. Set a season division on the rider profile and reload this draft." />}
       <div className="overflow-x-auto rounded-xl border border-white/15 bg-white/5">
         <table className="w-full text-sm">
@@ -108,12 +126,18 @@ export function ReviewForm({uploadId, rows, riders, allowNB}: {allowNB: boolean;
               const score = scores.get(row.row);
               const division = score?.division ?? (selection.startsWith("new:") ? selection.slice(4) as Division : byId.get(Number(selection))?.division);
               return (
-                <tr key={row.row}>
+                <tr key={row.row} id={`row-${row.row}`} className={conflicts.includes(row) ? "bg-amber-400/10" : undefined}>
                   <td className="min-w-40">
                     <span className="font-semibold">{row.name}</span>
                     <span className="block text-xs text-white/65">Row {row.row}{row.birth ? ` · ${row.birth}` : ""}</span>
                   </td>
-                  <td>{divisionLabel(division)}</td>
+                  <td>
+                    {divisionLabel(division)}
+                    {conflicts.includes(row) && <p className="text-xs text-amber-300">File suggests {divisionLabel(row.hint)}. Keeping BUMPS division.</p>}
+                    {!selection && row.hint && <p className="text-xs text-white/70">
+                      {row.hint === "NB" && !allowNB ? "Nonbinary unavailable this season" : `File suggests ${divisionLabel(row.hint)}`}
+                    </p>}
+                  </td>
                   <td className="whitespace-nowrap tabular-nums">{row.time}</td>
                   <td>{score?.place ?? "—"}</td><td className="font-bold tabular-nums">{score?.points ?? "—"}</td>
                   <td><RiderPicker allowNB={allowNB} row={row} value={selection} riders={riders} byId={byId}

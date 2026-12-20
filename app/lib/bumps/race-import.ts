@@ -6,6 +6,7 @@ export interface TimingEntry {
   birth_year: number | null;
   birth_date: string | null;
   time_ms: number;
+  gender_hint?: Division;
 }
 
 export interface MatchRider {
@@ -89,6 +90,24 @@ export function parseTime(value: string) {
   return (hours * 60 + minutes) * 60_000 + Math.round(seconds * 1000);
 }
 
+function genderHint(value: string): Division | undefined {
+  switch (value.trim().toLowerCase()) {
+    case "male": case "men": case "man": case "m": return "M";
+    case "female": case "women": case "woman": case "f": case "w": return "W";
+    case "nonbinary": case "non-binary": case "non binary": case "nb": return "NB";
+    default: return undefined;
+  }
+}
+
+export function suggestedNewRider(row: {hint?: Division; suggestedIds: number[]; automaticId: number | null}, allowNB: boolean) {
+  if (!row.hint || row.automaticId !== null || row.suggestedIds.length || (row.hint === "NB" && !allowNB)) return "";
+  return `new:${row.hint}`;
+}
+
+export function hasGenderConflict(hint: Division | undefined, selection: string, division?: Division) {
+  return Boolean(hint && division && selection && !selection.startsWith("new:") && hint !== division);
+}
+
 export function parseTimingCsv(text: string, year: number, timeColumn = "") {
   const rows = csvRows(text.replace(/^\uFEFF/, ""));
   const headerKey = (value: string) => normalizeName(value).replace(/ /g, "");
@@ -97,7 +116,7 @@ export function parseTimingCsv(text: string, year: number, timeColumn = "") {
   const name = column("ridername", "fullname", "name", "rider");
   const first = column("firstname", "givenname", "first");
   const last = column("lastname", "surname", "last", "familyname");
-  const timeHeaders = ["time", "finishtime", "overalltime", "elapsedtime", "chiptime", "guntime"];
+  const timeHeaders = ["time", "result", "finishtime", "overalltime", "elapsedtime", "chiptime", "guntime"];
   const selectedTimeHeader = headerKey(timeColumn);
   if (["division", "gender", "sex", "category"].includes(selectedTimeHeader)) {
     throw new Error("Choose a finish-time column.");
@@ -106,6 +125,7 @@ export function parseTimingCsv(text: string, year: number, timeColumn = "") {
     throw new Error("The file has multiple timing columns. Enter the header of the time column to use.");
   }
   const time = timeColumn ? column(selectedTimeHeader) : column(...timeHeaders);
+  const gender = column("gender");
   const dob = column("dob", "birthdate", "dateofbirth");
   const status = column("status", "finishstatus");
   if (time < 0 || (name < 0 && (first < 0 || last < 0))) {
@@ -138,7 +158,9 @@ export function parseTimingCsv(text: string, year: number, timeColumn = "") {
     const key = timingEntryKey({name: riderName, birth_date: birthDate, time_ms: timeMs});
     if (seen.has(key)) throw new Error(`Row ${rowNumber} appears to duplicate another result in the file.`);
     seen.add(key);
-    entries.push({row_number: rowNumber, name: riderName, birth_year: birthYear, birth_date: birthDate, time_ms: timeMs});
+    const hint = genderHint(value(gender));
+    entries.push({row_number: rowNumber, name: riderName, birth_year: birthYear, birth_date: birthDate,
+      time_ms: timeMs, ...(hint ? {gender_hint: hint} : {})});
   }
   if (!entries.length || entries.length > 1000) throw new Error("Upload between 1 and 1,000 timed finishers per race.");
   return {entries, skipped};

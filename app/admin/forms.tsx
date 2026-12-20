@@ -26,7 +26,7 @@ export function SignOutButton() {
   return <form action={signOut}><button className="rounded border border-white/30 px-3 py-2 text-sm hover:bg-white/10">Sign out</button></form>;
 }
 
-export function UploadForm({events}: {events: {id: number; name: string}[]}) {
+export function UploadForm({events, years, currentYear}: {years: number[]; currentYear: number; events: {id: number; name: string}[]}) {
   const [state, action, pending] = useActionState(uploadRace, {error: ""});
   return (
     <form action={action} className="grid gap-4">
@@ -35,7 +35,9 @@ export function UploadForm({events}: {events: {id: number; name: string}[]}) {
           <option value="" disabled>Choose an event</option>
           {events.map(event => <option key={event.id} value={event.id}>{event.name}</option>)}
         </select></label>
-        <label>Race date<input className={inputClass} type="date" name="race_date" required /></label>
+        <label>Race year<select className={inputClass} name="race_year" required defaultValue={currentYear}>
+          {years.map(year => <option key={year} value={year}>{year}</option>)}
+        </select></label>
         <label>Time column <span className="text-white/65">(if multiple)</span><input className={inputClass} name="time_column" placeholder="e.g. Chip Time" /></label>
       </div>
       <label>Timing CSV<input className={inputClass} type="file" name="timing_file" accept=".csv,text/csv" required /></label>

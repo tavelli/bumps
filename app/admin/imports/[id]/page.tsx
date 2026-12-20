@@ -12,7 +12,7 @@ export default async function ReviewPage({params, searchParams}: {
   const client = await requireAdmin();
   const {id} = await params;
   const [upload, events] = await Promise.all([
-    client.from("bumps_race_uploads").select("event_id, race_date, source_name, entries, race_id").eq("id", id).maybeSingle(),
+    client.from("bumps_race_uploads").select("event_id, race_year, source_name, entries, race_id").eq("id", id).maybeSingle(),
     client.rpc("bumps_admin_events"),
   ]);
   if (!upload.data) notFound();
@@ -22,7 +22,7 @@ export default async function ReviewPage({params, searchParams}: {
 
   let review;
   if (draft.race_id === null) {
-    const season = Number(draft.race_date.slice(0,4));
+    const season = draft.race_year;
     const settings = await client.from("bumps_seasons").select("nonbinary").eq("year",season).maybeSingle();
     const allowNB = season >= 2026 && (settings.data?.nonbinary ?? true);
     const riders: MatchRider[] = [];
@@ -42,6 +42,7 @@ export default async function ReviewPage({params, searchParams}: {
       const matches = matchRiders(entries, riders);
       review = <ReviewForm allowNB={allowNB} uploadId={id} rows={entries.map((entry, index) => ({
         row: entry.row_number,
+        hint: entry.gender_hint,
         name: entry.name,
         birth: entry.birth_date ?? "",
         time: formatTime(entry.time_ms),
@@ -58,7 +59,7 @@ export default async function ReviewPage({params, searchParams}: {
         <div>
           <Link href="/admin" className="text-sm text-[#ffd333] hover:underline">← Race uploads</Link>
           <h1 className="mt-3 text-3xl font-bold tracking-normal">{event?.name ?? "Race results"}</h1>
-          <p className="mt-2 break-all text-sm text-white/70">{draft.race_date} · {draft.source_name}</p>
+          <p className="mt-2 break-all text-sm text-white/70">{draft.race_year} · {draft.source_name}</p>
         </div>
         <SignOutButton />
       </header>
@@ -74,7 +75,7 @@ export default async function ReviewPage({params, searchParams}: {
           <div className="mt-3 flex flex-wrap gap-4">
             <Link href={`/admin/races/${draft.race_id}`} className="text-[#ffd333] hover:underline">Edit results</Link>
             {event?.slug && <Link href={`/event/${event.slug}`} className="text-[#ffd333] hover:underline">View event</Link>}
-            <Link href={`/leaderboard/${draft.race_date.slice(0, 4)}`} className="text-[#ffd333] hover:underline">View leaderboard</Link>
+            <Link href={`/leaderboard/${draft.race_year}`} className="text-[#ffd333] hover:underline">View leaderboard</Link>
           </div>
         </section>
       )}
