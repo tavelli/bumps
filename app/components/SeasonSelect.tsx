@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {years} from "../lib/bumps/const";
+import {podiumPath, years} from "../lib/bumps/const";
 import s from "../leaderboard/Leaderboard.module.css";
 
 export function SeasonGridSelector({currentYear}: {currentYear: string}) {
@@ -11,7 +11,7 @@ export function SeasonGridSelector({currentYear}: {currentYear: string}) {
           key={y}
           scroll={false}
           aria-current={currentYear === y ? "true" : undefined}
-          href={`/leaderboard?year=${y}`}
+          href={podiumPath(y)}
         >
           {y}
         </Link>

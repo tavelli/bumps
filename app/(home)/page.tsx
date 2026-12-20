@@ -8,6 +8,13 @@ import {HillclimbEvent} from "../lib/bumps/model";
 import {categories, latestYear} from "../lib/bumps/const";
 import Link from "next/link";
 import {ACTIVE_EVENTS_QUERY} from "../lib/bumps/utils";
+import {pageMetadata} from "../lib/seo";
+
+export const metadata = pageMetadata(
+  "/",
+  `BUMPS ${latestYear} | Bike Up the Mountain Point Series`,
+  `Explore the ${latestYear} BUMPS cycling hill climb calendar, race results, series rules and rider standings across the northeastern United States.`,
+);
 
 interface HomepageQuery {
   allEvents: HillclimbEvent[];
@@ -19,8 +26,6 @@ async function getHomeData(): Promise<HomepageQuery> {
   const data = await request({
     query: ACTIVE_EVENTS_QUERY,
     variables: {},
-    includeDrafts: true,
-    excludeInvalid: true,
   });
   return data;
 }

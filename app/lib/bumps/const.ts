@@ -38,6 +38,10 @@ export const categories: string[] = [
 
 export const latestYear = years[0];
 
+export function podiumPath(year = latestYear) {
+  return year === latestYear ? "/leaderboard" : `/leaderboard?year=${year}`;
+}
+
 export const eventStats: EventStats[] = [
   {
     slug: "high-point",

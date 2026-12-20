@@ -1,9 +1,11 @@
 import {Editorial, RaceNav} from "@/app/components/Editorial";
 import {request} from "@/app/lib/datocms";
-import {ALL_EVENTS_QUERY} from "@/app/lib/bumps/utils";
+import {eventSlugs} from "@/app/lib/bumps/events";
+import type {HillclimbEvent} from "@/app/lib/bumps/model";
+import {pageMetadata, siteUrl} from "@/app/lib/seo";
+import {cache} from "react";
+import {notFound} from "next/navigation";
 import EventClientPage from "./EventClientPage";
-import {Metadata, ResolvingMetadata} from "next";
-import {format, parseISO} from "date-fns";
 
 const heroTeasers = new Map([
   [
@@ -25,61 +27,93 @@ interface Props {
 }
 
 export async function generateStaticParams() {
-  const data = await request({
-    query: ALL_EVENTS_QUERY,
-    variables: {},
-    includeDrafts: true,
-    excludeInvalid: false,
-  });
-
-  // Log this if it fails again to see the structure:
-  // console.log("Dato Response:", data);
-
-  // Safely access the array.
-  // Change 'allEvents' to match whatever the collection name is in your GraphQL query.
-  const events = data?.allEvents || [];
-
-  return events.map((event: any) => ({
-    slug: event.slug,
-  }));
+  return (await eventSlugs()).map((slug) => ({slug}));
 }
 
-export async function generateMetadata(
-  {params}: Props,
-  parent: ResolvingMetadata,
-): Promise<Metadata> {
-  const slug = (await params).slug;
-
-  const data = await request({
+const getEvent = cache(async (slug: string) => {
+  const {event}: {event: HillclimbEvent | null} = await request({
     query: EVENT_QUERY,
     variables: {slug},
-    includeDrafts: true,
-    excludeInvalid: true,
   });
+  if (!event?.title) notFound();
+
+  const date = event.activeEvent && event.note !== "Date TBD" && event.date;
+  const name = /hill\s*climb/i.test(event.title)
+    ? event.title
+    : `${event.title} Hillclimb`;
+  const title = date ? `${name} ${date.slice(0, 4)}` : name;
+  const place = event.location || event.state;
+  const gain = event.elevationGain
+    ? `the ${event.elevationGain.toLocaleString("en-US")} ft climb, `
+    : "";
+  const description = `Explore ${gain}race results and course records for the ${title}${place ? ` in ${place}` : ""}.`;
+  const path = `/event/${slug}`;
+
+  const [city, region] = event.location?.split(", ") || [];
+  const schema =
+    date && !event.note && event.location
+      ? {
+          "@context": "https://schema.org",
+          "@type": "SportsEvent",
+          name: title,
+          sport: "Cycling",
+          description,
+          url: siteUrl + path,
+          startDate: date,
+          image: event.aiCoverPhotoAlt?.url,
+          location: {
+            "@type": "Place",
+            name: event.location,
+            address: {
+              "@type": "PostalAddress",
+              addressLocality: city,
+              addressRegion: region,
+              addressCountry: "US",
+            },
+          },
+          potentialAction:
+            event.registration &&
+            date >=
+              new Date().toLocaleDateString("sv-SE", {
+                timeZone: "America/New_York",
+              })
+              ? {"@type": "RegisterAction", target: event.registration}
+              : undefined,
+        }
+      : null;
 
   return {
-    title: `${data?.event?.title || ""} - BUMPS Hillclimb Series`,
-    description: `Challenge ${data.event?.elevationGain} ft of vertical gain at the ${data.event?.title} Hillclimb${data.event?.activeEvent && data.event.date && data.event.note !== "Date TBD" ? ` ${format(parseISO(data.event.date), "PP")}` : ""} in ${data.event?.location}. See official race results, course records, and event details here.`,
+    event,
+    metadata: pageMetadata(
+      path,
+      `${title} | BUMPS Cycling Series`,
+      description,
+    ),
+    schema,
   };
+});
+
+export async function generateMetadata({params}: Props) {
+  return (await getEvent((await params).slug)).metadata;
 }
 
 export default async function EventPage({params}: Props) {
   const {slug} = await params;
-
-  // Fetch initial DatoCMS data on the server
-  const data = await request({
-    query: EVENT_QUERY,
-    variables: {slug},
-    includeDrafts: true,
-    excludeInvalid: true,
-  });
-
+  const {event, schema} = await getEvent(slug);
   return (
     <Editorial>
+      {schema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       <EventClientPage
         key={slug}
         slug={slug}
-        initialDatoData={{...data.event, heroTeaser: heroTeasers.get(slug)}}
+        initialDatoData={{...event, heroTeaser: heroTeasers.get(slug)}}
       >
         <RaceNav />
       </EventClientPage>
