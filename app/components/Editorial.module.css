@@ -248,7 +248,7 @@
   white-space: nowrap;
 }
 .courseStats span + span::before {
-  content: " @ ";
+  content: " / ";
 }
 .series,
 .stats {
