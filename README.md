@@ -66,3 +66,21 @@ draft for the same event and date cannot overwrite results.
 Run `supabase/tests/admin_race_import.sql` against the seeded development project
 to verify authorization, scoring, view refresh, and duplicate protection. The
 test rolls back the data it creates.
+
+### Rider and race corrections
+
+Apply `supabase/migrations/20261219000000_admin_corrections.sql` after the import
+migrations on development. Run `supabase/tests/admin_corrections.sql` as a
+privileged user on seeded development data. It rolls back its test records.
+
+- Under **Riders**, search by name, alias or ID. A full DOB supplies the birth
+  year. Clearing the date lets you keep or correct a year without storing a
+  complete DOB. Changing division rescores the rider’s races across seasons.
+- Open the profile you want to keep before choosing **Merge a duplicate**.
+  Merges move history and aliases, fill missing birth details and delete the
+  duplicate. Resolve conflicting birth data, divisions or overlapping results
+  first. Merges cannot be undone from the admin.
+- Under **Race results**, select a race to add an existing rider, correct a time,
+  reassign a result or remove a finisher. Corrections update the results table
+  and refresh standings in one transaction. Original upload snapshots stay
+  unchanged. If another edit changes the record, reload before retrying.

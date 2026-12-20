@@ -1,17 +1,9 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
-import {type MatchRider, type TimingEntry, matchRiders} from "@/app/lib/bumps/race-import";
+import {formatTime, type MatchRider, type TimingEntry, matchRiders} from "@/app/lib/bumps/race-import";
 import {FormError, SignOutButton} from "../../forms";
 import {requireAdmin} from "../../session";
 import {ReviewForm} from "./review";
-
-function formatTime(milliseconds: number) {
-  const hours = Math.floor(milliseconds / 3_600_000);
-  const minutes = Math.floor(milliseconds / 60_000) % 60;
-  const seconds = String(Math.floor(milliseconds / 1000) % 60).padStart(2, "0");
-  const fraction = String(milliseconds % 1000).padStart(3, "0").replace(/0+$/, "");
-  return `${hours ? `${hours}:${String(minutes).padStart(2, "0")}` : minutes}:${seconds}${fraction ? `.${fraction}` : ""}`;
-}
 
 export default async function ReviewPage({params, searchParams}: {
   params: Promise<{id: string}>;
@@ -68,7 +60,8 @@ export default async function ReviewPage({params, searchParams}: {
         <section className="rounded-xl border border-emerald-400/40 bg-emerald-950 p-5">
           <h2 className="text-xl font-bold">Race results published</h2>
           <p className="mt-2 text-white/80">The reporting views have been refreshed.</p>
-          <div className="mt-3 flex gap-4">
+          <div className="mt-3 flex flex-wrap gap-4">
+            <Link href={`/admin/races/${draft.race_id}`} className="text-[#ffd333] hover:underline">Edit results</Link>
             {event?.slug && <Link href={`/event/${event.slug}`} className="text-[#ffd333] hover:underline">View event</Link>}
             <Link href={`/leaderboard/${draft.race_date.slice(0, 4)}`} className="text-[#ffd333] hover:underline">View leaderboard</Link>
           </div>

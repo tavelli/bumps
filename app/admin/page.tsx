@@ -1,3 +1,4 @@
+import {AdminNav} from "./nav";
 import Link from "next/link";
 import {getAdminSession} from "./session";
 import {FormError, SignInForm, SignOutButton, UploadForm} from "./forms";
@@ -27,6 +28,7 @@ export default async function AdminPage() {
         <h1 className="text-4xl font-bold tracking-normal">BUMPS Admin</h1>
         <SignOutButton />
       </header>
+      <AdminNav active="uploads" />
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
         <section className="rounded-xl border border-white/15 bg-white/5 p-6">
           <h2 className="mb-2 text-2xl font-bold">Upload race results</h2>

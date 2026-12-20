@@ -79,7 +79,7 @@ function parseBirthDate(value: string) {
   return isoDate(usDate ? `${usDate[3]}-${usDate[1].padStart(2, "0")}-${usDate[2].padStart(2, "0")}` : value);
 }
 
-function parseTime(value: string) {
+export function parseTime(value: string) {
   if (!/^(?:\d{1,2}:)?\d{1,3}:\d{2}(?:\.\d{1,3})?$/.test(value)) return 0;
   const parts = value.split(":");
   const seconds = Number(parts.pop());
@@ -184,4 +184,12 @@ export function matchRiders(entries: TimingEntry[], riders: MatchRider[]) {
     const exact = ranked.filter(candidate => candidate.exact);
     return {suggestedIds: ranked.slice(0, 5).map(candidate => candidate.id), automaticId: exact.length === 1 ? exact[0].id : null};
   });
+}
+
+export function formatTime(milliseconds: number) {
+  const hours = Math.floor(milliseconds / 3_600_000);
+  const minutes = Math.floor(milliseconds / 60_000) % 60;
+  const seconds = String(Math.floor(milliseconds / 1000) % 60).padStart(2, "0");
+  const fraction = String(milliseconds % 1000).padStart(3, "0").replace(/0+$/, "");
+  return `${hours ? `${hours}:${String(minutes).padStart(2, "0")}` : minutes}:${seconds}${fraction ? `.${fraction}` : ""}`;
 }
