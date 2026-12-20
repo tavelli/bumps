@@ -109,3 +109,8 @@ export interface BadgeData {
   isCompleted?: boolean;
   completedCount?: number;
 }
+
+export interface RiderSearchResponse {
+  results: {id: number; name: string; years: string[]}[];
+  hasMore: boolean;
+}

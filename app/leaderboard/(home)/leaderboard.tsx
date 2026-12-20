@@ -6,6 +6,7 @@ import {PodiumRider} from "@/app/lib/bumps/model";
 import {CategoryPodium} from "@/app/components/CategoryPodium";
 import {SeasonGridSelector} from "@/app/components/SeasonSelect";
 import {useResults} from "../useResults";
+import {RiderSearch} from "./RiderSearch";
 import s from "../Leaderboard.module.css";
 
 export function LeaderboardContent({season}: {season: string}) {
@@ -53,6 +54,7 @@ export function LeaderboardContent({season}: {season: string}) {
           <a href="#groups">Age groups</a>
         </div>
       </header>
+      <RiderSearch key={season} season={season} />
       <SeasonGridSelector currentYear={season} />
       <main className={s.content}>
         {error ? (
