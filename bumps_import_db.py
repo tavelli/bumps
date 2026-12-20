@@ -312,7 +312,7 @@ if __name__ == "__main__":
         raise SystemExit
 
     # years = [2013, 2014, 2015, 2018, 2019, 2021, 2022, 2023, 2024, 2025]
-    years = [2026]
+    years = [2027]
 
     # The loop stays exactly the same
     for year in years:

@@ -3,12 +3,15 @@ import styles from "../components/Editorial.module.css";
 import {request} from "@/app/lib/datocms";
 import {HillclimbLink} from "@/app/components/HillclimbLink";
 import {Header} from "@/app/components/Header";
-
 import {HillclimbEvent} from "../lib/bumps/model";
 import {categories, latestYear} from "../lib/bumps/const";
 import Link from "next/link";
-import {ACTIVE_EVENTS_QUERY} from "../lib/bumps/utils";
+import {ACTIVE_EVENTS_QUERY, getRacesCountForYear} from "../lib/bumps/utils";
 import {pageMetadata} from "../lib/seo";
+import {seasonResults} from "../lib/bumps/seasonResults";
+import {easternDate, getRaceStatus, seasonDate} from "../lib/bumps/raceStatus";
+
+export const revalidate = 300;
 
 export const metadata = pageMetadata(
   "/",
@@ -20,7 +23,23 @@ interface HomepageQuery {
   allEvents: HillclimbEvent[];
 }
 
-const numberOfRaces = "four";
+const scoringLimit = getRacesCountForYear(Number(latestYear));
+const raceCountWords: Record<number, string> = {3: "three", 4: "four", 5: "five"};
+const numberOfRaces = raceCountWords[scoringLimit] ?? scoringLimit;
+
+const pastChampions = [
+  [2026, [297494, "Bennett Rose"], [280019, "Kristen Kulchinsky"]],
+  [2025, [363520, "Joshua McDougal"], [280019, "Kristen Kulchinsky"]],
+  [2024, [1302, "Cameron Cogburn"], [280019, "Kristen Kulchinsky"]],
+  [2023, [154176, "Alan Boguslawski"], [280019, "Kristen Kulchinsky"]],
+  [2022, [154176, "Alan Boguslawski"], [102956, "Sonya Bodick"]],
+  [2021, [10284, "Erik Levinsohn"], [21936, "Julie Smith"]],
+  [2019, [154176, "Alan Boguslawski"], [125471, "Caroline Roush"]],
+  [2018, [6286, "Erik Vandendries"], [165025, "Johanna Lawrence"]],
+  [2015, [40053, "Chris Yura"], [120297, "Victoria Di savino"]],
+  [2014, [40053, "Chris Yura"], [5376, "Marti Shea"]],
+  [2013, [9024, "Eric Follen"], [534, "Silke Wunderwald"]],
+] as const;
 
 async function getHomeData(): Promise<HomepageQuery> {
   const data = await request({
@@ -31,7 +50,10 @@ async function getHomeData(): Promise<HomepageQuery> {
 }
 
 export default async function Home() {
-  const data = await getHomeData();
+  const [data, results] = await Promise.all([getHomeData(), seasonResults()]);
+  const today = easternDate();
+  const sortDate = (event: HillclimbEvent) =>
+    seasonDate(event, latestYear) ?? "9999";
 
   const maleCategories = categories
     .filter((c) => c.includes("Men"))
@@ -60,9 +82,20 @@ export default async function Home() {
             </span>
           </div>
           {data.allEvents
-            .sort((a, b) => (a.date || "").localeCompare(b.date || ""))
+            .sort((a, b) =>
+              sortDate(a).localeCompare(sortDate(b)) || a.title.localeCompare(b.title)
+            )
             .map((event) => (
-              <HillclimbLink key={event.slug} event={event} />
+              <HillclimbLink
+                key={event.slug}
+                event={event}
+                status={getRaceStatus(
+                  event,
+                  latestYear,
+                  today,
+                  results.has(event.slug),
+                )}
+              />
             ))}
           <p>
             Each event is run by an independent organizer. Race formats and
@@ -214,76 +247,23 @@ export default async function Home() {
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2025">2025</a>
-                  </td>
-                  <td>Joshua McDougal</td>
-                  <td>Kristen Kulchinsky</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2024">2024</a>
-                  </td>
-                  <td>Cameron Cogburn</td>
-                  <td>Kristen Kulchinsky</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2023">2023</a>
-                  </td>
-                  <td>Alan Boguslawski</td>
-                  <td>Kristen Kulchinsky</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2022">2022</a>
-                  </td>
-                  <td>Alan Boguslawski</td>
-                  <td>Sonya Bodick</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2021">2021</a>
-                  </td>
-                  <td>Erik Levinsohn</td>
-                  <td>Julie Smith</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2019">2019</a>
-                  </td>
-                  <td>Alan Boguslawski</td>
-                  <td>Caroline Roush</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2018">2018</a>
-                  </td>
-                  <td>Erik Vandendries</td>
-                  <td>Johanna Lawrence</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2015">2015</a>
-                  </td>
-                  <td>Chris Yura</td>
-                  <td>Victoria Di savino</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2014">2014</a>
-                  </td>
-                  <td>Chris Yura</td>
-                  <td>Marti Shea</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a href="/leaderboard/2013">2013</a>
-                  </td>
-                  <td>Eric Follen</td>
-                  <td>Silke Wunderwald</td>
-                </tr>
+                {pastChampions.map(([year, men, women]) => (
+                  <tr key={year}>
+                    <td>
+                      <a href={`/leaderboard/${year}`}>{year}</a>
+                    </td>
+                    {[men, women].map(([id, name]) => (
+                      <td key={id}>
+                        <Link
+                          href={`/leaderboard/profile/${id}?year=${year}`}
+                          prefetch={false}
+                        >
+                          {name}
+                        </Link>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
               </tbody>
             </table>
           </section>

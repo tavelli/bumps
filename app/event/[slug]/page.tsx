@@ -6,6 +6,11 @@ import {pageMetadata, siteUrl} from "@/app/lib/seo";
 import {cache} from "react";
 import {notFound} from "next/navigation";
 import EventClientPage from "./EventClientPage";
+import {latestYear} from "@/app/lib/bumps/const";
+import {easternDate, getRaceStatus, seasonDate} from "@/app/lib/bumps/raceStatus";
+import {seasonResults} from "@/app/lib/bumps/seasonResults";
+
+export const revalidate = 300;
 
 const heroTeasers = new Map([
   [
@@ -16,7 +21,8 @@ const heroTeasers = new Map([
 
 const EVENT_QUERY = `query Events($slug: String) {
     event(filter: {slug: {eq: $slug}}) {
-      date, location, state, title, blurb, registration, results, activeEvent,
+      date, location, state, title, blurb, registration, activeEvent,
+      slug, registrationOpen, raceStatusOverride,
       note, category, gradient, distance, elevationGain,
       gradientProfile { url }, aiCoverPhotoAlt { url }
     }
@@ -31,13 +37,16 @@ export async function generateStaticParams() {
 }
 
 const getEvent = cache(async (slug: string) => {
-  const {event}: {event: HillclimbEvent | null} = await request({
-    query: EVENT_QUERY,
-    variables: {slug},
-  });
+  const [data, results] = await Promise.all([
+    request({query: EVENT_QUERY, variables: {slug}}),
+    seasonResults(),
+  ]);
+  const event: HillclimbEvent | null = data.event;
   if (!event?.title) notFound();
 
-  const date = event.activeEvent && event.note !== "Date TBD" && event.date;
+  const date = seasonDate(event, latestYear);
+  const hasResults = results.has(slug);
+  const status = getRaceStatus(event, latestYear, easternDate(), hasResults);
   const name = /hill\s*climb/i.test(event.title)
     ? event.title
     : `${event.title} Hillclimb`;
@@ -51,7 +60,7 @@ const getEvent = cache(async (slug: string) => {
 
   const [city, region] = event.location?.split(", ") || [];
   const schema =
-    date && !event.note && event.location
+    date && event.location && status !== "Cancelled" && status !== "Postponed"
       ? {
           "@context": "https://schema.org",
           "@type": "SportsEvent",
@@ -72,11 +81,7 @@ const getEvent = cache(async (slug: string) => {
             },
           },
           potentialAction:
-            event.registration &&
-            date >=
-              new Date().toLocaleDateString("sv-SE", {
-                timeZone: "America/New_York",
-              })
+            status === "Registration open"
               ? {"@type": "RegisterAction", target: event.registration}
               : undefined,
         }
@@ -84,6 +89,8 @@ const getEvent = cache(async (slug: string) => {
 
   return {
     event,
+    status,
+    hasResults,
     metadata: pageMetadata(
       path,
       `${title} | BUMPS Cycling Series`,
@@ -99,7 +106,7 @@ export async function generateMetadata({params}: Props) {
 
 export default async function EventPage({params}: Props) {
   const {slug} = await params;
-  const {event, schema} = await getEvent(slug);
+  const {event, schema, status, hasResults} = await getEvent(slug);
   return (
     <Editorial>
       {schema && (
@@ -112,6 +119,8 @@ export default async function EventPage({params}: Props) {
       )}
       <EventClientPage
         key={slug}
+        status={status}
+        hasResults={hasResults}
         slug={slug}
         initialDatoData={{...event, heroTeaser: heroTeasers.get(slug)}}
       >

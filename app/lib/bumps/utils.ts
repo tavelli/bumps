@@ -1,3 +1,4 @@
+import {latestYear} from "./const";
 import type {EventLegend} from "./model";
 
 export function formatClimbCategory(category: string) {
@@ -7,7 +8,7 @@ export function formatClimbCategory(category: string) {
 export const getRiderCategory = (
   birthYear: number,
   gender: string,
-  targetYear = 2026,
+  targetYear = Number(latestYear),
 ) => {
   const age = targetYear - birthYear;
   const genderSuffix = gender === "M" ? "Men" : "Women";
@@ -35,6 +36,7 @@ export const getRiderCategory = (
 };
 
 const RACES_BY_YEAR: Record<number, number> = {
+  2027: 5,
   2026: 4,
   2025: 4,
   2024: 4,
@@ -105,7 +107,9 @@ export const ACTIVE_EVENTS_QUERY = `query Events {
       location
       title
       registration
-      results
+      activeEvent
+      registrationOpen
+      raceStatusOverride
       note
       category
       gradient

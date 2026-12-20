@@ -835,3 +835,44 @@
     vertical-align: top;
   }
 }
+
+.raceStatus {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-top: 8px;
+  color: #50544f;
+}
+.raceStatus::before {
+  content: "";
+  width: 0.65em;
+  height: 0.65em;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+.raceStatus[data-state="Scheduled"] {
+  color: #235580;
+}
+.raceStatus[data-state="Registration open"] {
+  color: #00643f;
+}
+.raceStatus[data-state="Results available"] {
+  color: #653898;
+}
+.raceStatus:is([data-state="Cancelled"], [data-state="Postponed"]) {
+  color: #952e20;
+}
+.event .raceStatus {
+  color: white;
+  text-shadow: 0 1px 4px #000;
+}
+.event .raceStatus[data-state="Registration open"]::before {
+  background: #6effae;
+}
+.event .raceStatus[data-state="Results available"]::before {
+  background: #debfff;
+}
+.event .raceStatus[data-state="Scheduled"]::before {
+  background: #94d7ff;
+}

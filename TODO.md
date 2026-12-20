@@ -12,7 +12,7 @@
 
 - [x] Underline race names and give the whole calendar row visible feedback on press and keyboard focus. Keep links free of arrow icons.
 - [x] Increase small labels and photo credits to at least 12px on mobile.
-- [ ] Distinguish completed races with results from upcoming races with open registration.
+- [x] Distinguish completed races with results from upcoming races with open registration.
 - [ ] Reserve space for loading results and standings to reduce layout shifts.
 - [ ] Check keyboard navigation, focus visibility and text contrast across the site, including both homepage photos.
 
