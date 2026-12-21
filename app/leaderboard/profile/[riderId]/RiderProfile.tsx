@@ -12,6 +12,7 @@ import {
 } from "@/app/lib/bumps/utils";
 import {RiderResult} from "@/app/lib/bumps/model";
 import {useResults} from "../../useResults";
+import {SaveButton, useSavedRiders} from "../../(home)/SavedRiders";
 import s from "../../Leaderboard.module.css";
 import shared from "@/app/components/Editorial.module.css";
 
@@ -35,6 +36,7 @@ interface Profile {
 
 export default function RiderProfile({initialName}: {initialName: string}) {
   const {riderId} = useParams<{riderId: string}>();
+  const saved = useSavedRiders();
   const {data: rider, error} = useResults<Profile>(
     `/api/rider/${encodeURIComponent(riderId)}`,
   );
@@ -61,11 +63,19 @@ export default function RiderProfile({initialName}: {initialName: string}) {
     if (!previous || r.race_time < previous)
       best.set(r.event_slug, r.race_time);
   }
-  const name = (rider?.name || initialName).split(" ");
+  const fullName = rider?.name || initialName;
+  const name = fullName.split(" ");
   return (
     <>
       <header className={s.profile}>
-        <Link href={podiumPath(year)}>← Leaderboard</Link>
+        <div className={s.profileActions}>
+          <Link href={podiumPath(year)}>← Leaderboard</Link>
+          <SaveButton
+            rider={{id: Number(riderId), name: fullName}}
+            saved={saved}
+            showLabel="always"
+          />
+        </div>
         <h1>
           {name.slice(0, -1).join(" ")} <span>{name[name.length - 1]}</span>
         </h1>
@@ -78,6 +88,11 @@ export default function RiderProfile({initialName}: {initialName: string}) {
               </span>
             )}
             <span>Competing since {seasons[seasons.length - 1]}</span>
+          </p>
+        )}
+        {saved.temporary && (
+          <p role="alert">
+            Browser storage unavailable. Changes only last until you reload.
           </p>
         )}
       </header>

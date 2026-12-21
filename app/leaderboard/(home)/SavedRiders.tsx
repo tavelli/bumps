@@ -87,7 +87,7 @@ export function SaveButton({
 }: {
   rider: Rider;
   saved: Saved;
-  showLabel?: boolean;
+  showLabel?: boolean | "always";
 }) {
   const active = saved.riders.some((r) => r.id === rider.id);
   const label = active
@@ -103,6 +103,7 @@ export function SaveButton({
       onClick={() => saved.toggle(rider)}
     >
       {showLabel && active && <small>Saved</small>}
+      {showLabel === "always" && !active && <small>Save rider</small>}
       <Star filled={active} />
     </button>
   );
