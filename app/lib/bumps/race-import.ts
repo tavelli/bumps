@@ -94,13 +94,14 @@ function genderHint(value: string): Division | undefined {
   switch (value.trim().toLowerCase()) {
     case "male": case "men": case "man": case "m": return "M";
     case "female": case "women": case "woman": case "f": case "w": return "W";
-    case "nonbinary": case "non-binary": case "non binary": case "nb": return "NB";
+    case "nonbinary": case "non-binary": case "non binary": case "nb": case "x": return "NB";
     default: return undefined;
   }
 }
 
-export function suggestedNewRider(row: {hint?: Division; suggestedIds: number[]; automaticId: number | null}, allowNB: boolean) {
-  if (!row.hint || row.automaticId !== null || row.suggestedIds.length || (row.hint === "NB" && !allowNB)) return "";
+export function initialRiderSelection(row: {hint?: Division; suggestedIds: number[]; automaticId: number | null}, allowNB: boolean) {
+  if (row.automaticId !== null) return String(row.automaticId);
+  if (!row.hint || row.suggestedIds.length || (row.hint === "NB" && !allowNB)) return "";
   return `new:${row.hint}`;
 }
 
@@ -126,6 +127,8 @@ export function parseTimingCsv(text: string, year: number, timeColumn = "") {
   }
   const time = timeColumn ? column(selectedTimeHeader) : column(...timeHeaders);
   const gender = column("gender");
+  const sex = column("sex");
+  const age = column("age", "racingage", "ageasofdec31", "ageasofdecember31", "ageasof1231");
   const dob = column("dob", "birthdate", "dateofbirth");
   const status = column("status", "finishstatus");
   if (time < 0 || (name < 0 && (first < 0 || last < 0))) {
@@ -147,7 +150,12 @@ export function parseTimingCsv(text: string, year: number, timeColumn = "") {
     const riderName = name < 0 ? `${value(first)} ${value(last)}`.trim() : value(name);
     const timeMs = parseTime(value(time));
     const birthDate = value(dob) ? parseBirthDate(value(dob)) : null;
-    const birthYear = birthDate ? Number(birthDate.slice(0, 4)) : null;
+    // A season age is the age on December 31. Never invent a month or day.
+    const seasonAge = value(dob) ? "" : value(age);
+    if (seasonAge && (!/^\d{1,3}$/.test(seasonAge) || Number(seasonAge) > 125)) {
+      throw new Error(`Check the age on row ${rowNumber}. Use age on December 31 of ${year}.`);
+    }
+    const birthYear = birthDate ? Number(birthDate.slice(0, 4)) : seasonAge ? year - Number(seasonAge) : null;
     if (!riderName || riderName.length > 200 || !normalizeName(riderName)) throw new Error(`Check the rider name on row ${rowNumber}.`);
     if (!timeMs) throw new Error(`Check the finish time on row ${rowNumber}.`);
     if ((value(dob) && !birthDate)
@@ -158,7 +166,7 @@ export function parseTimingCsv(text: string, year: number, timeColumn = "") {
     const key = timingEntryKey({name: riderName, birth_date: birthDate, time_ms: timeMs});
     if (seen.has(key)) throw new Error(`Row ${rowNumber} appears to duplicate another result in the file.`);
     seen.add(key);
-    const hint = genderHint(value(gender));
+    const hint = genderHint(value(gender) || value(sex));
     entries.push({row_number: rowNumber, name: riderName, birth_year: birthYear, birth_date: birthDate,
       time_ms: timeMs, ...(hint ? {gender_hint: hint} : {})});
   }
@@ -175,36 +183,60 @@ function namePairs(value: string) {
   return new Set(letters.slice(1).map((letter, index) => letters[index] + letter));
 }
 
+function indexedName(value: string) {
+  const name = normalizeName(value);
+  const parts = name.split(" ");
+  return {name, first: parts[0], last: parts.length > 1 ? parts.at(-1) : undefined, pairs: namePairs(name)};
+}
+
+function similarPart(a?: string, b?: string) {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const left = namePairs(a);
+  const right = namePairs(b);
+  let shared = 0;
+  for (const pair of Array.from(left)) if (right.has(pair)) shared++;
+  return shared > 0 && 2 * shared >= 0.4 * (left.size + right.size);
+}
+
 export function matchRiders(entries: TimingEntry[], riders: MatchRider[]) {
   const indexed = riders.map(rider => ({
     rider,
-    names: [rider.name, ...rider.aliases].map(value => {
-      const name = normalizeName(value);
-      return {name, pairs: namePairs(name)};
-    }),
+    names: [rider.name, ...rider.aliases].map(indexedName),
   }));
   return entries.map(entry => {
-    const name = normalizeName(entry.name);
-    const pairs = Array.from(namePairs(name));
+    const source = indexedName(entry.name);
+    const pairs = Array.from(source.pairs);
     const ranked = indexed.flatMap(({rider, names}) => {
       if (!rider.gender) return [];
       const birthDateMatches = Boolean(entry.birth_date && rider.birth_date === entry.birth_date);
       const birthYearMatches = Boolean(entry.birth_year && rider.birth_year === entry.birth_year);
-      const exactName = names.some(candidate => candidate.name === name);
+      const exactName = names.some(candidate => candidate.name === source.name);
       const nameScore = exactName ? 1 : Math.max(...names.map(candidate => {
         const count = pairs.length + candidate.pairs.size;
         const shared = pairs.reduce((sum, pair) => sum + Number(candidate.pairs.has(pair)), 0);
-        return count ? 2 * shared / count : 0;
+        const similarity = count ? 2 * shared / count : 0;
+        // Age supports spelling variations, but a shared first or last name alone is weak evidence.
+        if (birthDateMatches) return similarity;
+        if (similarity < (birthYearMatches ? 0.6 : 0.8)) return 0;
+        return similarPart(source.first, candidate.first) && similarPart(source.last, candidate.last) ? similarity : 0;
       }));
-      if (!(nameScore >= 0.42 || birthDateMatches)) return [];
+      if (!nameScore && !birthDateMatches) return [];
       return [{
         id: rider.id,
         score: nameScore + (birthDateMatches ? 1 : birthYearMatches ? 0.35 : 0),
         exact: exactName && birthDateMatches,
+        // Race-day ages can differ by one year from December 31 ages.
+        ageMatch: exactName && entry.gender_hint === rider.gender &&
+          (!entry.birth_date || !rider.birth_date) &&
+          entry.birth_year != null && rider.birth_year != null &&
+          Math.abs(entry.birth_year - rider.birth_year) <= 1,
       }];
     }).sort((a, b) => b.score - a.score || a.id - b.id);
     const exact = ranked.filter(candidate => candidate.exact);
-    return {suggestedIds: ranked.slice(0, 5).map(candidate => candidate.id), automaticId: exact.length === 1 ? exact[0].id : null};
+    const automatic = exact.length === 1 ? exact[0]
+      : ranked.length === 1 && ranked[0].ageMatch ? ranked[0] : null;
+    return {suggestedIds: ranked.slice(0, 5).map(candidate => candidate.id), automaticId: automatic?.id ?? null};
   });
 }
 

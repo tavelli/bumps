@@ -38,7 +38,7 @@ export default async function AdminPage() {
         <section className="rounded-xl border border-white/15 bg-white/5 p-6">
           <h2 className="mb-2 text-2xl font-bold">Upload race results</h2>
           <p className="mb-5 text-sm leading-relaxed text-white/75">
-            Include rider name, finish time, and date of birth when available. Gender can suggest a new rider’s division. File divisions are ignored.
+            Include rider name and finish time. If available, include DOB or Age as of December 31 of the race year. DOB takes priority. Gender can suggest a new rider’s division. File divisions are ignored.
             Use M:SS or H:MM:SS, with optional fractional seconds. DNS and DNF rows are skipped.
           </p>
           {events.error ? <FormError error="Events could not be loaded." /> : <UploadForm years={options} currentYear={current} events={events.data ?? []} />}

@@ -44,11 +44,12 @@ export default async function ReviewPage({params, searchParams}: {
         row: entry.row_number,
         hint: entry.gender_hint,
         name: entry.name,
-        birth: entry.birth_date ?? "",
+        birth: entry.birth_date ?? (entry.birth_year ? `Born ${entry.birth_year}` : ""),
+        age: entry.birth_year == null ? null : season - entry.birth_year,
         time: formatTime(entry.time_ms),
         ...matches[index],
       }))} riders={riders.flatMap(rider => rider.gender
-        ? [{id: rider.id, name: rider.name, division: rider.gender, birthYear: rider.birth_year}]
+        ? [{id: rider.id, name: rider.name, division: rider.gender, age: rider.birth_year == null ? null : season - rider.birth_year}]
         : [])} />;
     }
   }

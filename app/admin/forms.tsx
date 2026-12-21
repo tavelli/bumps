@@ -1,6 +1,6 @@
 "use client";
 
-import {useActionState} from "react";
+import {useActionState, useRef, useState} from "react";
 import {signIn, signOut, uploadRace} from "./actions";
 
 export const inputClass = "mt-1 block w-full rounded border border-white/25 bg-[#211c1c] px-3 py-2 text-white focus:border-yellow-300";
@@ -26,6 +26,64 @@ export function SignOutButton() {
   return <form action={signOut}><button className="rounded border border-white/30 px-3 py-2 text-sm hover:bg-white/10">Sign out</button></form>;
 }
 
+function TimingFileInput() {
+  const input = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [error, setError] = useState("");
+
+  function selectFiles(files: FileList) {
+    const field = input.current;
+    if (!field) return;
+    const file = files[0];
+    if (files.length !== 1 || !file.name.toLowerCase().endsWith(".csv") || !file.size || file.size > 512_000) {
+      field.value = "";
+      setError(files.length > 1 ? "Drop one timing CSV at a time." : "Choose a nonempty CSV file up to 500 KB.");
+      return;
+    }
+    // Submit dropped files through the same native form field as picked files.
+    if (field.files !== files) field.files = files;
+    setError("");
+  }
+
+  return (
+    <div className="grid gap-2">
+      <label htmlFor="timing-file">Timing CSV</label>
+      <label htmlFor="timing-file"
+        className={`grid min-w-0 cursor-pointer justify-items-center gap-3 rounded-lg border-2 border-dashed p-5 text-center focus-within:border-[#ffd333] ${dragging
+          ? "border-[#ffd333] bg-[#ffd333]/10"
+          : "border-white/30 bg-white/5 hover:border-white/60"}`}
+        onDragOver={event => {
+          event.preventDefault();
+          if (event.dataTransfer.types.includes("Files")) {
+            event.dataTransfer.dropEffect = "copy";
+            setDragging(true);
+          }
+        }}
+        onDragLeave={event => {
+          if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))) setDragging(false);
+        }}
+        onDrop={event => {
+          event.preventDefault();
+          setDragging(false);
+          selectFiles(event.dataTransfer.files);
+        }}>
+        <span className="text-sm">{dragging ? "Release to select this CSV" : "Drop a CSV here or choose a file"}
+          <span className="block text-xs text-white/65">Up to 500 KB</span>
+        </span>
+        <input ref={input} id="timing-file" type="file" name="timing_file" accept=".csv,text/csv" required
+          aria-label="Timing CSV" aria-invalid={!!error}
+          className="max-w-full min-w-0 cursor-pointer text-sm text-white/80 file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-white/15 file:px-3 file:py-2 file:font-semibold file:text-white"
+          onChange={event => {
+            const files = event.currentTarget.files;
+            if (files?.length) selectFiles(files);
+            else setError("");
+          }} />
+      </label>
+      <FormError error={error} />
+    </div>
+  );
+}
+
 export function UploadForm({events, years, currentYear}: {years: number[]; currentYear: number; events: {id: number; name: string}[]}) {
   const [state, action, pending] = useActionState(uploadRace, {error: ""});
   return (
@@ -40,11 +98,7 @@ export function UploadForm({events, years, currentYear}: {years: number[]; curre
         </select></label>
         <label>Time column <span className="text-white/65">(if multiple)</span><input className={inputClass} name="time_column" placeholder="e.g. Chip Time" /></label>
       </div>
-      <label>Timing CSV<input className={inputClass} type="file" name="timing_file" accept=".csv,text/csv" required /></label>
-      <details className="rounded border border-white/15 p-3">
-        <summary className="cursor-pointer text-sm font-semibold">Add a second timing file</summary>
-        <label className="mt-3 block">Second CSV<input className={inputClass} type="file" name="second_file" accept=".csv,text/csv" /></label>
-      </details>
+      <TimingFileInput />
       <FormError error={state.error} />
       <button className={`${primaryClass} justify-self-start`} disabled={pending || !events.length}>
         {pending ? "Reading timing file…" : "Review upload"}

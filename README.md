@@ -57,10 +57,17 @@ INSERT INTO public.bumps_admins (user_id) VALUES ('<development-auth-user-id>');
 ```
 
 The importer accepts a timing CSV with `Rider Name`, `Finish Time`, and optional
-`DOB` (or `Date of Birth`). It accepts `Result` as a finish-time header and ignores division,
-age and place. A recognized `Gender` value suggests a new rider division. It never
-affects matching or scoring directly. Bulk acceptance skips possible matches
-and unavailable divisions. Existing riders retain their BUMPS division and a
+`DOB` (or `Date of Birth`) or `Age`. When DOB is blank, the importer subtracts age
+on December 31 from the selected season to get the birth year. A matching year
+supports fuzzy name suggestions and supplies the birth year for new riders.
+A unique exact normalized name or alias plus matching full DOB selects a rider.
+When either DOB is missing, automatic selection requires a single candidate,
+an exact normalized name or alias, birth years within one year and a matching
+season division. Conflicting full dates require review. The importer accepts
+`Result` as a finish-time header and ignores division and place. `Gender` (or
+`Sex` when Gender is blank) suggests a division, including `X` for Nonbinary. Review opens on exceptions. New riders are preselected
+only when there is no likely match and the suggested division is available.
+Show all riders to edit assignments. Preview points includes all finishers. Existing riders retain their BUMPS division and a
 warning appears for conflicting hints. Publishing removes the draft hints.
 Matched riders use their BUMPS division for that season. Select a BUMPS division when
 adding a new rider. Preview the points after resolving rider matches. Age groups
