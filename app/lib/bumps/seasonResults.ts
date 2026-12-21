@@ -1,11 +1,8 @@
-import {createClient} from "@supabase/supabase-js";
+import {createPublicClient} from "../supbase/public";
 import {latestYear} from "./const";
 
 export async function seasonResults() {
-  const client = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  );
+  const client = createPublicClient();
   // Each populated race has a first-place row per gender, even with ties.
   // Race records alone can exist before any rider results are posted.
   const {data, error} = await client

@@ -1,4 +1,4 @@
-import {createClient} from "@/app/lib/supbase/server";
+import {createPublicClient} from "@/app/lib/supbase/public";
 import {NextRequest, NextResponse} from "next/server";
 
 export async function GET(request: NextRequest, context: any) {
@@ -6,7 +6,7 @@ export async function GET(request: NextRequest, context: any) {
     const params = await context.params;
     const {year} = params as {year: string};
 
-    const supabase = await createClient();
+    const supabase = createPublicClient();
 
     const {data: winners, error} = await supabase
       .from("category_leaders")

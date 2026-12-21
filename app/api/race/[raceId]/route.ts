@@ -1,5 +1,4 @@
-import {createClient} from "@/app/lib/supbase/server";
-import {cookies} from "next/headers";
+import {createPublicClient} from "@/app/lib/supbase/public";
 import {NextRequest, NextResponse} from "next/server";
 
 export async function GET(request: NextRequest, context: any) {
@@ -12,8 +11,7 @@ export async function GET(request: NextRequest, context: any) {
     const itemsPerPage = 10;
     const offset = (page - 1) * itemsPerPage;
 
-    const cookieStore = await cookies();
-    const supabase = await createClient();
+    const supabase = createPublicClient();
 
     // Build the query
     let query = supabase

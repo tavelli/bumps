@@ -1,6 +1,6 @@
 import {cache} from "react";
 import {notFound} from "next/navigation";
-import {createClient} from "@/app/lib/supbase/server";
+import {createPublicClient} from "@/app/lib/supbase/public";
 import {pageMetadata} from "@/app/lib/seo";
 import RiderProfile from "./RiderProfile";
 
@@ -8,7 +8,7 @@ type Props = {params: Promise<{riderId: string}>};
 
 const riderName = cache(async (id: string): Promise<string> => {
   if (!/^[1-9]\d*$/.test(id) || Number(id) > 2147483647) notFound();
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const {data, error} = await supabase
     .from("rider_race_history")
     .select("rider_name")
