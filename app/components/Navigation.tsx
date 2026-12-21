@@ -65,7 +65,7 @@ export const Navigation: FunctionComponent<NavigationProps> = ({
       {/* Left Drawer Overlay */}
       {isMenuOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 lg:hidden z-30"
+          className="fixed inset-0 bg-black/50 lg:hidden z-30"
           onClick={() => setIsMenuOpen(false)}
         />
       )}
