@@ -24,7 +24,11 @@ interface HomepageQuery {
 }
 
 const scoringLimit = getRacesCountForYear(Number(latestYear));
-const raceCountWords: Record<number, string> = {3: "three", 4: "four", 5: "five"};
+const raceCountWords: Record<number, string> = {
+  3: "three",
+  4: "four",
+  5: "five",
+};
 const numberOfRaces = raceCountWords[scoringLimit] ?? scoringLimit;
 
 const pastChampions = [
@@ -76,14 +80,14 @@ export default async function Home() {
       <main>
         <section className={styles.calendar} id="events">
           <div className={styles.line}>
-            <h2>Race calendar</h2>
-            <span className={styles.label}>
-              {latestYear} / {data.allEvents.length} races
-            </span>
+            <h2>{latestYear} Race calendar</h2>
+            <span className={styles.label}>{data.allEvents.length} races</span>
           </div>
           {data.allEvents
-            .sort((a, b) =>
-              sortDate(a).localeCompare(sortDate(b)) || a.title.localeCompare(b.title)
+            .sort(
+              (a, b) =>
+                sortDate(a).localeCompare(sortDate(b)) ||
+                a.title.localeCompare(b.title),
             )
             .map((event) => (
               <HillclimbLink
