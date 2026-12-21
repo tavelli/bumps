@@ -14,6 +14,7 @@ import {RiderResult} from "@/app/lib/bumps/model";
 import {useResults} from "../../useResults";
 import s from "../../Leaderboard.module.css";
 import shared from "@/app/components/Editorial.module.css";
+import {Placeholder, ProfileLoading} from "./ProfileLoading";
 
 interface Profile {
   name: string;
@@ -69,6 +70,9 @@ export default function RiderProfile({initialName}: {initialName: string}) {
         <h1>
           {name.slice(0, -1).join(" ")} <span>{name[name.length - 1]}</span>
         </h1>
+        {!rider && !error && (
+          <p aria-hidden="true"><Placeholder width="18em" /></p>
+        )}
         {seasons.length > 0 && (
           <p className="flex flex-wrap gap-x-2 gap-y-1">
             {latestDivision && (
@@ -81,10 +85,12 @@ export default function RiderProfile({initialName}: {initialName: string}) {
           </p>
         )}
       </header>
-      {!rider ? (
+      {error ? (
         <main className={s.content}>
-          <p role={error ? "alert" : "status"}>{error || "Loading rider…"}</p>
+          <p role="alert">{error}</p>
         </main>
+      ) : !rider ? (
+        <ProfileLoading />
       ) : (
         <>
           <RiderStatsLifetime results={results} />
