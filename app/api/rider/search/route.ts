@@ -1,7 +1,7 @@
 import type {RiderSearchResponse} from "@/app/lib/bumps/model";
 import {years} from "@/app/lib/bumps/const";
 import {createClient as createSupabaseClient} from "@supabase/supabase-js";
-import {createClient} from "@/app/lib/supbase/server";
+import {createPublicClient} from "@/app/lib/supbase/public";
 import {NextRequest, NextResponse} from "next/server";
 
 const limit = 12;
@@ -52,7 +52,7 @@ async function findRiders(pattern: string) {
   }
 
   // Keep deployments without the importer key working via public standings.
-  const db = await createClient();
+  const db = createPublicClient();
   const {data, error} = await db
     .from("categorized_results")
     .select("id:rider_id,name:rider_name,category_label")

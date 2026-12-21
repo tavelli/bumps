@@ -9,6 +9,11 @@ import Standings from "./Standings";
 import s from "../Leaderboard.module.css";
 
 type Props = {params: Promise<{year: string}>};
+
+export function generateStaticParams() {
+  return years.map((year) => ({year}));
+}
+
 export async function generateMetadata({params}: Props) {
   const {year} = await params;
   if (!years.includes(year)) notFound();
@@ -37,7 +42,7 @@ export default async function YearPage({params}: Props) {
         </h1>
       </header>
       <main className={s.content}>
-        <Suspense>
+        <Suspense fallback={<p role="status">Loading standings…</p>}>
           <Standings year={year} />
         </Suspense>
       </main>

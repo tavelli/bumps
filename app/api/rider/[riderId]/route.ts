@@ -1,11 +1,11 @@
 import {NextRequest, NextResponse} from "next/server";
-import {createClient} from "@/app/lib/supbase/server";
+import {createPublicClient} from "@/app/lib/supbase/public";
 
 export async function GET(request: NextRequest, context: any) {
   try {
     const params = await context.params;
     const {riderId} = params as {riderId: string};
-    const supabase = await createClient();
+    const supabase = createPublicClient();
 
     // Run both queries in parallel for better performance
     const [historyResponse, standingsResponse, courseRecordsResponse] =
