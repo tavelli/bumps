@@ -4,6 +4,7 @@ import {SavedRiders, useSavedRiders} from "./SavedRiders";
 import Link from "next/link";
 import Image from "next/image";
 import cover from "@/public/headers/cogburn.webp";
+import {latestYear, years} from "@/app/lib/bumps/const";
 import {PodiumRider} from "@/app/lib/bumps/model";
 import {CategoryPodium} from "@/app/components/CategoryPodium";
 import {SeasonGridSelector} from "@/app/components/SeasonSelect";
@@ -17,6 +18,8 @@ export function LeaderboardContent({season}: {season: string}) {
   const {data, error} = useResults<{results: PodiumRider[]}>(
     `/api/podium/${season}`,
   );
+  const awaitingResults = season === latestYear && data?.results.length === 0;
+  const previousSeason = years[1];
   const groups = new Map<string, PodiumRider[]>();
   for (const rider of data?.results || []) {
     const name = rider.category_display;
@@ -73,6 +76,24 @@ export function LeaderboardContent({season}: {season: string}) {
           <p role="alert">{error}</p>
         ) : !data ? (
           <p role="status">Loading podiums…</p>
+        ) : awaitingResults ? (
+          <div id="groups">
+            <p role="status">
+              The {season} standings will appear here once the first race results
+              are posted.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold">
+              <Link
+                className="bg-[var(--yellow)] px-4 py-3"
+                href={`/leaderboard/${previousSeason}`}
+              >
+                {previousSeason} standings
+              </Link>
+              <Link className="py-3 underline underline-offset-4" href="/#events">
+                {season} race calendar
+              </Link>
+            </div>
+          </div>
         ) : !groups.size ? (
           <p>No standings for this season yet.</p>
         ) : (
