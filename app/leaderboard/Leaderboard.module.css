@@ -58,7 +58,8 @@
 }
 .hero > p,
 .hero > a,
-.profile > a,
+.profileActions > a,
+.profileActions small,
 .profile p,
 .years strong,
 .controls label {
@@ -67,6 +68,24 @@
     monospace;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+}
+.profileActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.profileActions button {
+  margin: -10px -11px -10px 0;
+  color: white;
+}
+.profileActions button:is(:hover, :focus-visible) {
+  color: var(--yellow);
+  background: transparent;
+}
+.profileActions svg {
+  width: 20px;
+  height: 20px;
+  color: var(--yellow);
 }
 .profile p {
   margin-top: 2vw;
