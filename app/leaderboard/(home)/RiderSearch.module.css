@@ -70,12 +70,24 @@
   padding: 14px 18px;
 }
 
+.division {
+  display: inline-block;
+  margin-left: 10px;
+  color: #555;
+  font-size: 14px;
+}
+
 .results a:is(:hover, :focus-visible) {
   background: #f6f5ee;
   outline-offset: -2px;
 }
 
 @media (max-width: 760px) {
+  .division {
+    display: block;
+    margin-left: 0;
+  }
+
   .bar {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
