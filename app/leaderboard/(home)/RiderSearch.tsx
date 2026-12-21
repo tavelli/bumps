@@ -24,6 +24,9 @@ function Matches({term, saved}: {term: string; saved: Saved}) {
         <div key={rider.id} className={s.match}>
           <Link href={`/leaderboard/profile/${rider.id}`} prefetch={false}>
             <strong>{rider.name}</strong>
+            {rider.category_label && (
+              <span className={s.division}>{rider.category_label}</span>
+            )}
           </Link>
           <SaveButton rider={rider} saved={saved} showLabel />
         </div>

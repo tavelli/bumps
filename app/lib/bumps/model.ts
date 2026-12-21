@@ -112,6 +112,6 @@ export interface BadgeData {
 }
 
 export interface RiderSearchResponse {
-  results: {id: number; name: string}[];
+  results: {id: number; name: string; category_label: string | null}[];
   hasMore: boolean;
 }

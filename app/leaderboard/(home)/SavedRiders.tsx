@@ -4,7 +4,7 @@ import type {RiderSearchResponse} from "@/app/lib/bumps/model";
 import {useResults} from "../useResults";
 import s from "./SavedRiders.module.css";
 
-type Rider = RiderSearchResponse["results"][number];
+type Rider = Pick<RiderSearchResponse["results"][number], "id" | "name">;
 type Standing = {
   rider_id: number;
   rider_name: string;
@@ -47,10 +47,10 @@ export function useSavedRiders() {
     return () => window.removeEventListener("storage", sync);
   }, []);
 
-  function toggle(rider: Rider) {
-    const next = riders.some((r) => r.id === rider.id)
-      ? riders.filter((r) => r.id !== rider.id)
-      : [...riders, rider];
+  function toggle({id, name}: Rider) {
+    const next = riders.some((r) => r.id === id)
+      ? riders.filter((r) => r.id !== id)
+      : [...riders, {id, name}];
     setRiders(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
