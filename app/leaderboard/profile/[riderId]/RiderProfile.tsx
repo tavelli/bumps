@@ -46,6 +46,7 @@ export default function RiderProfile({initialName}: {initialName: string}) {
     .reverse();
   const year =
     requested && seasons.includes(requested) ? requested : seasons[0];
+  const latestDivision = rider?.standings[0]?.category_label;
   const standing = rider?.standings.find((r) => String(r.year) === year);
   const season = results.filter((r) => String(r.year) === year);
   const counted = new Set(
@@ -68,7 +69,17 @@ export default function RiderProfile({initialName}: {initialName: string}) {
         <h1>
           {name.slice(0, -1).join(" ")} <span>{name[name.length - 1]}</span>
         </h1>
-        {year && <p>Competing since {seasons[seasons.length - 1]}</p>}
+        {seasons.length > 0 && (
+          <p className="flex flex-wrap gap-x-2 gap-y-1">
+            {latestDivision && (
+              <span>
+                {latestDivision}
+                <span aria-hidden="true" className="ml-2">·</span>
+              </span>
+            )}
+            <span>Competing since {seasons[seasons.length - 1]}</span>
+          </p>
+        )}
       </header>
       {!rider ? (
         <main className={s.content}>
