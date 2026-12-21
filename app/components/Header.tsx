@@ -24,6 +24,7 @@ const champions = [
 export function Header({children}: {children: React.ReactNode}) {
   const [champ, setChamp] = useState(champions[0]);
   useEffect(
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Keep the initial photo identical during SSR and hydration, then randomize.
     () => setChamp(champions[Math.floor(Math.random() * champions.length)]),
     [],
   );
